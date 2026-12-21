@@ -1,0 +1,41 @@
+{
+  "$schema": "./template.schema.json",
+  "id": "react",
+  "name": "React Wrapper",
+  "layer": "wrapper",
+  "description": "React starter template built on @interactive-video-labs/react and @interactive-video-labs/core with typed props, analytics callbacks, live-sync hooks, and protection options.",
+  "packageName": "@interactive-video-labs/react",
+  "corePackage": "@interactive-video-labs/core",
+  "frameworkVersion": ">=18.0.0",
+  "placeholders": [
+    "projectName",
+    "coreVersion",
+    "wrapperVersion",
+    "apiBaseUrl"
+  ],
+  "dependencies": {
+    "@interactive-video-labs/core": "{{coreVersion}}",
+    "@interactive-video-labs/react": "{{wrapperVersion}}"
+  },
+  "files": [
+    {
+      "source": "package.json.tmpl",
+      "target": "package.json"
+    },
+    {
+      "source": "src/App.tsx.tmpl",
+      "target": "src/App.tsx"
+    }
+  ],
+  "configDefaults": {
+    "wrapper": "react",
+    "corePackage": "@interactive-video-labs/core",
+    "routes": {
+      "health": "/health",
+      "validateTransition": "/api/v1/transitions/validate",
+      "recordDecision": "/api/v1/decisions",
+      "sessionState": "/api/v1/sessions/{sessionId}",
+      "projectBundle": "/api/v1/projects/{projectId}"
+    }
+  }
+}

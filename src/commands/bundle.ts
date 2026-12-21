@@ -1,50 +1,24 @@
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { validateProject, type ProjectBundle } from "./graph.js";
+import {
+  normalizeAndParseLessonBundle,
+  type ChoiceOption,
+  type CuePoint,
+  type InteractionType,
+  type LessonBundle as IVLabsProjectBundle,
+  type TranslationDictionary,
+  type VideoSegment,
+} from "../schema/lessonBundle.js";
 
-export type InteractionType =
-  | "choice-video-segment-change"
-  | "choice"
-  | "text";
-
-export interface ChoiceOption {
-  id: string;
-  label: string;
-  targetSegmentId?: string;
-  value?: string;
-}
-
-export interface CuePoint {
-  id: string;
-  time: number;
-  subtitleMatch?: string;
-  segmentId: string;
-  interactionType: InteractionType | string;
-  prompt: string;
-  options?: ChoiceOption[];
-  placeholder?: string;
-  i18nKey?: string;
-  payload?: Record<string, unknown>;
-}
-
-export interface VideoSegment {
-  id: string;
-  title: string;
-  videoUrl: string;
-  duration?: number;
-  isEntry?: boolean;
-  nextSegmentId?: string;
-}
-
-export type TranslationDictionary = Record<string, Record<string, string>>;
-
-export interface IVLabsProjectBundle {
-  version: string;
-  entrySegmentId: string;
-  segments: VideoSegment[];
-  cues: CuePoint[];
-  translations?: TranslationDictionary;
-}
+export type {
+  ChoiceOption,
+  CuePoint,
+  InteractionType,
+  IVLabsProjectBundle,
+  TranslationDictionary,
+  VideoSegment,
+};
 
 export interface PackOptions {
   out?: string;
@@ -92,108 +66,11 @@ export interface BundleDiffReport {
   };
 }
 
-const EDITOR_ONLY_KEYS = [
-  "nodePositions",
-  "selectionState",
-  "selectedSegmentId",
-  "selectedCueId",
-  "playheadTime",
-] as const;
-
 export function extractPersistenceBundle(raw: unknown): {
   bundle: IVLabsProjectBundle;
   strippedEditorKeys: string[];
 } {
-  if (!raw || typeof raw !== "object" || Array.isArray(raw)) {
-    throw new Error("Bundle JSON must be a top-level object.");
-  }
-
-  const record = raw as Record<string, unknown>;
-  if (!Array.isArray(record.segments) || !Array.isArray(record.cues)) {
-    throw new Error('Bundle JSON must contain "segments" and "cues" arrays.');
-  }
-
-  const strippedEditorKeys = EDITOR_ONLY_KEYS.filter((k) => k in record);
-
-  const segments: VideoSegment[] = record.segments.map((seg, idx) => {
-    const s = (seg ?? {}) as Record<string, unknown>;
-    const id = typeof s.id === "string" && s.id.trim() ? s.id : `segment-${idx + 1}`;
-    return {
-      id,
-      title: typeof s.title === "string" ? s.title : id,
-      videoUrl: typeof s.videoUrl === "string" ? s.videoUrl : "",
-      ...(typeof s.duration === "number" ? { duration: s.duration } : {}),
-      ...(typeof s.isEntry === "boolean" ? { isEntry: s.isEntry } : {}),
-      ...(typeof s.nextSegmentId === "string" && s.nextSegmentId
-        ? { nextSegmentId: s.nextSegmentId }
-        : {}),
-    };
-  });
-
-  const entrySegmentId =
-    typeof record.entrySegmentId === "string" && record.entrySegmentId.trim()
-      ? record.entrySegmentId
-      : segments[0]?.id ?? "";
-
-  const normalizedSegments = segments.map((seg) => ({
-    ...seg,
-    isEntry: seg.id === entrySegmentId || Boolean(seg.isEntry),
-  }));
-
-  const cues: CuePoint[] = record.cues.map((cue, idx) => {
-    const c = (cue ?? {}) as Record<string, unknown>;
-    return {
-      id: typeof c.id === "string" && c.id.trim() ? c.id : `cue-${idx + 1}`,
-      time: typeof c.time === "number" && Number.isFinite(c.time) ? c.time : 0,
-      ...(typeof c.subtitleMatch === "string" && c.subtitleMatch
-        ? { subtitleMatch: c.subtitleMatch }
-        : {}),
-      segmentId: typeof c.segmentId === "string" ? c.segmentId : entrySegmentId,
-      interactionType:
-        typeof c.interactionType === "string" ? c.interactionType : "choice",
-      prompt: typeof c.prompt === "string" ? c.prompt : "",
-      ...(Array.isArray(c.options)
-        ? {
-            options: c.options.map((opt, optIdx) => {
-              const o = (opt ?? {}) as Record<string, unknown>;
-              return {
-                id: typeof o.id === "string" ? o.id : `opt-${optIdx + 1}`,
-                label: typeof o.label === "string" ? o.label : "",
-                ...(typeof o.targetSegmentId === "string" && o.targetSegmentId
-                  ? { targetSegmentId: o.targetSegmentId }
-                  : {}),
-                ...(typeof o.value === "string" ? { value: o.value } : {}),
-              };
-            }),
-          }
-        : {}),
-      ...(typeof c.placeholder === "string" ? { placeholder: c.placeholder } : {}),
-      ...(typeof c.i18nKey === "string" ? { i18nKey: c.i18nKey } : {}),
-      ...(c.payload && typeof c.payload === "object" && !Array.isArray(c.payload)
-        ? { payload: structuredClone(c.payload as Record<string, unknown>) }
-        : {}),
-    };
-  });
-
-  const translations =
-    record.translations &&
-    typeof record.translations === "object" &&
-    !Array.isArray(record.translations)
-      ? (structuredClone(record.translations) as TranslationDictionary)
-      : undefined;
-
-  const bundle: IVLabsProjectBundle = {
-    version:
-      typeof record.version === "string" && record.version.trim()
-        ? record.version
-        : "0.1.0",
-    entrySegmentId,
-    segments: normalizedSegments,
-    cues,
-    ...(translations ? { translations } : {}),
-  };
-
-  return { bundle, strippedEditorKeys };
+  return normalizeAndParseLessonBundle(raw);
 }
 
 export async function runBundlePack(

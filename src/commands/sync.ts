@@ -1,15 +1,15 @@
 import { readFile } from "node:fs/promises";
 import path from "node:path";
+import {
+  BackendHttpClient,
+  BackendHttpError,
+  DEFAULT_BACKEND_ROUTES,
+  type BackendAdapterKind,
+  type BackendRouteTemplates,
+} from "../adapters/backendHttp.js";
 
-export type BackendAdapterKind = "fastapi" | "flask" | "custom";
-
-export interface SyncRouteConfig {
-  health: string;
-  validateTransition: string;
-  recordDecision: string;
-  sessionState: string;
-  projectBundle: string;
-}
+export type { BackendAdapterKind };
+export type SyncRouteConfig = BackendRouteTemplates;
 
 export interface BackendSyncProfile {
   name?: string;
@@ -29,6 +29,7 @@ export interface TransitionCheckOptions {
   choiceId: string;
   allowedChoices?: string[];
   sessionId?: string;
+  projectId?: string;
   json?: boolean;
 }
 
@@ -39,6 +40,7 @@ export interface ReplayOptions {
 
 export interface DecisionLedgerEntry {
   sessionId: string;
+  projectId?: string;
   segmentId: string;
   cueId: string;
   interactionType: "choice" | "text" | "choice-video-segment-change" | string;
@@ -80,14 +82,6 @@ export interface ReplayReport {
   errors: Array<{ index: number; cueId: string; message: string }>;
 }
 
-const DEFAULT_ROUTES: SyncRouteConfig = {
-  health: "/health",
-  validateTransition: "/api/v1/transitions/validate",
-  recordDecision: "/api/v1/decisions",
-  sessionState: "/api/v1/sessions/{sessionId}",
-  projectBundle: "/api/v1/projects/{projectId}",
-};
-
 export class SyncApiError extends Error {
   readonly status: number;
   readonly url: string;
@@ -102,83 +96,30 @@ export class SyncApiError extends Error {
   }
 }
 
-function resolveRoutes(profile: BackendSyncProfile): SyncRouteConfig {
-  return {
-    ...DEFAULT_ROUTES,
-    ...profile.routes,
-  };
+function createClient(profile: BackendSyncProfile): BackendHttpClient {
+  return new BackendHttpClient({
+    baseUrl: profile.baseUrl,
+    adapter: profile.adapter,
+    authToken: profile.authToken,
+    timeoutMs: profile.timeoutMs,
+    routes: profile.routes,
+  });
 }
 
-function buildUrl(baseUrl: string, routePath: string, params?: Record<string, string>): string {
-  const normalizedBase = baseUrl.replace(/\/+$/, "");
-  let resolvedPath = routePath.startsWith("/") ? routePath : `/${routePath}`;
-
-  if (params) {
-    for (const [key, value] of Object.entries(params)) {
-      resolvedPath = resolvedPath.replace(`{${key}}`, encodeURIComponent(value));
-    }
+function toSyncApiError(err: unknown): SyncApiError | null {
+  if (err instanceof SyncApiError) return err;
+  if (err instanceof BackendHttpError) {
+    return new SyncApiError(err.message, err.status, err.url, err.details);
   }
-
-  return `${normalizedBase}${resolvedPath}`;
-}
-
-async function requestJson<T>(
-  profile: BackendSyncProfile,
-  url: string,
-  init: RequestInit = {}
-): Promise<{ status: number; data: T }> {
-  const timeoutMs = profile.timeoutMs ?? 10_000;
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), timeoutMs);
-
-  const headers: Record<string, string> = {
-    Accept: "application/json",
-  };
-
-  if (init.body !== undefined) {
-    headers["Content-Type"] = "application/json";
-  }
-
-  if (profile.authToken) {
-    headers.Authorization = `Bearer ${profile.authToken}`;
-  }
-
-  try {
-    const response = await fetch(url, {
-      ...init,
-      headers: {
-        ...headers,
-        ...(init.headers as Record<string, string> | undefined),
-      },
-      signal: controller.signal,
-    });
-
-    const contentType = response.headers.get("content-type") ?? "";
-    const parsed = contentType.includes("application/json")
-      ? await response.json().catch(() => undefined)
-      : await response.text().catch(() => undefined);
-
-    if (!response.ok) {
-      throw new SyncApiError(
-        `[${profile.adapter}] Request failed (${response.status}) for ${url}`,
-        response.status,
-        url,
-        parsed
-      );
-    }
-
-    return { status: response.status, data: parsed as T };
-  } finally {
-    clearTimeout(timer);
-  }
+  return null;
 }
 
 export async function runSyncCheck(
   profile: BackendSyncProfile,
   opts: SyncCheckOptions = {}
 ): Promise<SyncCheckReport> {
-  const routes = resolveRoutes(profile);
-  const healthUrl = buildUrl(profile.baseUrl, routes.health);
+  const client = createClient(profile);
+  const routes = client.getRouteTemplates();
   const started = performance.now();
 
   let reachable = false;
@@ -186,13 +127,14 @@ export async function runSyncCheck(
   let error: string | undefined;
 
   try {
-    const res = await requestJson<unknown>(profile, healthUrl, { method: "GET" });
+    const res = await client.checkHealth();
     reachable = true;
     status = res.status;
   } catch (err) {
-    if (err instanceof SyncApiError) {
-      status = err.status;
-      error = err.message;
+    const apiErr = toSyncApiError(err);
+    if (apiErr) {
+      status = apiErr.status;
+      error = apiErr.message;
     } else {
       error = (err as Error).message;
     }
@@ -206,7 +148,7 @@ export async function runSyncCheck(
     status,
     latencyMs: Math.round(performance.now() - started),
     checkedEndpoints: {
-      health: routes.health,
+      health: routes.health ?? DEFAULT_BACKEND_ROUTES.health,
       validateTransition: routes.validateTransition,
       recordDecision: routes.recordDecision,
       sessionState: routes.sessionState,
@@ -234,31 +176,22 @@ export async function runSyncValidateTransition(
   profile: BackendSyncProfile,
   opts: TransitionCheckOptions
 ): Promise<TransitionValidationResult> {
-  const routes = resolveRoutes(profile);
-  const url = buildUrl(profile.baseUrl, routes.validateTransition);
+  const client = createClient(profile);
 
-  const payload = {
-    current_node: opts.currentNode,
-    choice_id: opts.choiceId,
-    allowed_choices: opts.allowedChoices ?? [opts.choiceId],
-    ...(opts.sessionId ? { session_id: opts.sessionId } : {}),
-  };
-
-  const { data } = await requestJson<Record<string, unknown>>(profile, url, {
-    method: "POST",
-    body: JSON.stringify(payload),
-  });
-
-  const result: TransitionValidationResult = {
-    valid: Boolean(data?.valid),
-    ...(typeof data?.reason === "string" ? { reason: data.reason } : {}),
-    ...(typeof data?.normalized_target_segment_id === "string"
-      ? { normalizedTargetSegmentId: data.normalized_target_segment_id }
-      : typeof data?.normalizedTargetSegmentId === "string"
-        ? { normalizedTargetSegmentId: data.normalizedTargetSegmentId }
-        : {}),
-    raw: data,
-  };
+  let result: TransitionValidationResult;
+  try {
+    const res = await client.validateTransition({
+      currentNode: opts.currentNode,
+      choiceId: opts.choiceId,
+      allowedChoices: opts.allowedChoices ?? [opts.choiceId],
+      sessionId: opts.sessionId,
+      projectId: opts.projectId,
+    });
+    result = res.data;
+  } catch (err) {
+    const apiErr = toSyncApiError(err);
+    throw apiErr ?? err;
+  }
 
   if (opts.json) {
     process.stdout.write(`${JSON.stringify(result, null, 2)}\n`);
@@ -282,9 +215,16 @@ export async function runSyncSession(
   sessionId: string,
   opts: { json?: boolean } = {}
 ) {
-  const routes = resolveRoutes(profile);
-  const url = buildUrl(profile.baseUrl, routes.sessionState, { sessionId });
-  const { data } = await requestJson<Record<string, unknown>>(profile, url, { method: "GET" });
+  const client = createClient(profile);
+
+  let data: Record<string, unknown>;
+  try {
+    const res = await client.getSessionState(sessionId);
+    data = res.data as Record<string, unknown>;
+  } catch (err) {
+    const apiErr = toSyncApiError(err);
+    throw apiErr ?? err;
+  }
 
   if (opts.json) {
     process.stdout.write(`${JSON.stringify({ sessionId, state: data }, null, 2)}\n`);
@@ -314,8 +254,7 @@ export async function runSyncReplay(
     throw new Error(`No decision entries found in ${resolvedPath}.`);
   }
 
-  const routes = resolveRoutes(profile);
-  const url = buildUrl(profile.baseUrl, routes.recordDecision);
+  const client = createClient(profile);
 
   let replayed = 0;
   let skipped = 0;
@@ -340,17 +279,15 @@ export async function runSyncReplay(
     }
 
     try {
-      await requestJson<unknown>(profile, url, {
-        method: "POST",
-        body: JSON.stringify(entry),
-      });
+      await client.recordDecision(entry);
       replayed++;
     } catch (err) {
+      const apiErr = toSyncApiError(err);
       failed++;
       errors.push({
         index: i,
         cueId: entry.cueId,
-        message: (err as Error).message,
+        message: apiErr?.message ?? (err instanceof Error ? err.message : String(err)),
       });
     }
   }

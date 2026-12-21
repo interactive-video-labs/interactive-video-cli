@@ -1,5 +1,9 @@
 import { readFile, appendFile, mkdir } from "node:fs/promises";
 import path from "node:path";
+import {
+  formatLiveSyncEnvelope,
+  startWsMonitor,
+} from "../adapters/wsMonitor.js";
 
 export type LiveSyncEventType =
   | "room:state"
@@ -113,124 +117,36 @@ function buildSocketUrl(opts: WatchRoomOptions): string {
 }
 
 export async function runWatchRoom(opts: WatchRoomOptions): Promise<void> {
-  const WebSocketCtor = (globalThis as unknown as { WebSocket?: typeof WebSocket }).WebSocket;
-  if (!WebSocketCtor) {
-    throw new Error("Global WebSocket is unavailable in this Node runtime; use Node 22+ or inject a client.");
-  }
-
-  const allowedTypes = opts.eventFilter && opts.eventFilter.length > 0 ? new Set(opts.eventFilter) : null;
-  const resolvedLog = opts.outLog ? path.resolve(process.cwd(), opts.outLog) : null;
-
-  if (resolvedLog) {
-    await mkdir(path.dirname(resolvedLog), { recursive: true });
-  }
-
-  const wsUrl = buildSocketUrl(opts);
-  const clientId = opts.clientId ?? `cli-watcher-${process.pid}`;
-  let closedByUser = false;
-  let reconnectAttempt = 0;
-
-  const stopTimer =
-    typeof opts.durationSec === "number" && opts.durationSec > 0
-      ? setTimeout(() => {
-          closedByUser = true;
-        }, opts.durationSec * 1000)
-      : null;
-
-  const connect = () =>
-    new Promise<void>((resolve, reject) => {
-      const socket = new WebSocketCtor(wsUrl);
-
-      if (stopTimer) {
-        const origClear = () => clearTimeout(stopTimer);
-        socket.addEventListener("close", origClear, { once: true });
+  const monitor = startWsMonitor({
+    url: opts.url,
+    roomId: opts.roomId,
+    clientId: opts.clientId,
+    role: "observer",
+    token: opts.token,
+    eventFilter: opts.eventFilter,
+    outLogPath: opts.outLog,
+    durationSec: opts.durationSec,
+    reconnect: opts.reconnect,
+    onStatusChange: (status, detail) => {
+      if (!opts.json && (status === "open" || status === "reconnecting")) {
+        console.error(`[ws:${status}] ${detail ?? ""}`.trim());
       }
+    },
+    onEnvelope: (envelope) => {
+      if (opts.json) {
+        process.stdout.write(`${JSON.stringify(envelope)}\n`);
+      } else {
+        console.log(formatLiveSyncEnvelope(envelope));
+      }
+    },
+  });
 
-      socket.addEventListener("open", () => {
-        reconnectAttempt = 0;
-        const hello: LiveSyncEnvelope = {
-          v: 1,
-          type: "presence:update",
-          roomId: opts.roomId,
-          clientId,
-          timestamp: Date.now(),
-          payload: { role: "observer", status: "joined" },
-        };
-        socket.send(JSON.stringify(hello));
-
-        if (!opts.json) {
-          console.error(`Connected to room "${opts.roomId}" (${wsUrl})`);
-        }
-      });
-
-      socket.addEventListener("message", async (event) => {
-        const rawText = typeof event.data === "string" ? event.data : String(event.data);
-        let parsed: LiveSyncEnvelope;
-
-        try {
-          parsed = JSON.parse(rawText) as LiveSyncEnvelope;
-        } catch {
-          return;
-        }
-
-        if (allowedTypes && !allowedTypes.has(parsed.type)) {
-          return;
-        }
-
-        const envelopeWithMeta: LiveSyncEnvelope = {
-          v: parsed.v ?? 1,
-          ...parsed,
-          roomId: parsed.roomId ?? opts.roomId,
-        };
-
-        if (resolvedLog) {
-          await appendFile(resolvedLog, `${JSON.stringify(envelopeWithMeta)}\n`, "utf8");
-        }
-
-        if (opts.json) {
-          process.stdout.write(`${JSON.stringify(envelopeWithMeta)}\n`);
-        } else {
-          console.log(formatLiveEvent(envelopeWithMeta));
-        }
-      });
-
-      socket.addEventListener("error", (err) => {
-        if (!opts.json) {
-          console.error(`WebSocket error on room "${opts.roomId}":`, err);
-        }
-      });
-
-      socket.addEventListener("close", async (ev) => {
-        if (closedByUser || !opts.reconnect) {
-          resolve();
-          return;
-        }
-
-        reconnectAttempt++;
-        const delayMs = Math.min(15_000, 500 * 2 ** Math.min(reconnectAttempt - 1, 5));
-        if (!opts.json) {
-          console.error(`Disconnected (code ${ev.code}); reconnecting in ${delayMs}ms...`);
-        }
-        await new Promise((r) => setTimeout(r, delayMs));
-
-        if (closedByUser) {
-          resolve();
-          return;
-        }
-
-        try {
-          await connect();
-          resolve();
-        } catch (err) {
-          reject(err);
-        }
-      });
-    });
-
+  const onSigint = () => monitor.stop("SIGINT");
+  process.once("SIGINT", onSigint);
   try {
-    await connect();
+    await monitor.done;
   } finally {
-    if (stopTimer) clearTimeout(stopTimer);
+    process.removeListener("SIGINT", onSigint);
   }
 }
 

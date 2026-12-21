@@ -1,0 +1,61 @@
+import { useMemo, useState } from "react";
+import {
+  LocalStorageDecisionAdapter,
+  type CuePoint,
+  type LiveSyncEvent,
+  type LiveSyncStatus,
+} from "@interactive-video-labs/core";
+import { InteractiveVideoPlayer } from "@interactive-video-labs/react";
+
+const SAMPLE_CUES: CuePoint[] = [
+  {
+    id: "intro-branch",
+    time: 8,
+    segmentId: "seg-intro",
+    label: "Choose depth",
+    interactionType: "choice-video-segment-change",
+    prompt: "Select your learning path",
+    options: [
+      { id: "opt-overview", label: "Overview", targetSegmentId: "seg-overview" },
+      { id: "opt-deep-dive", label: "Deep Dive", targetSegmentId: "seg-deep-dive" },
+    ],
+  },
+];
+
+export function App() {
+  const [syncStatus, setSyncStatus] = useState<LiveSyncStatus>("disconnected");
+  const [lastEvent, setLastEvent] = useState<string>("none");
+
+  const decisionAdapter = useMemo(() => new LocalStorageDecisionAdapter(), []);
+
+  const handleAnalyticsEvent = (event: { type?: string; cueId?: string }) => {
+    setLastEvent(`${event.type ?? "analytics"}:${event.cueId ?? ""}`);
+  };
+
+  const handleLiveSyncEvent = (event: LiveSyncEvent) => {
+    setLastEvent(`live:${event.type}`);
+  };
+
+  return (
+    <main style={{ maxWidth: 960, margin: "2rem auto", padding: "0 1rem" }}>
+      <header style={{ marginBottom: "1rem" }}>
+        <h1>{{projectName}}</h1>
+        <p style={{ opacity: 0.75 }}>
+          Backend API: <code>{{apiBaseUrl}}</code> · Sync: <strong>{syncStatus}</strong> · Last:{" "}
+          <code>{lastEvent}</code>
+        </p>
+      </header>
+
+      <InteractiveVideoPlayer
+        videoUrl="https://interactive-video-labs.github.io/assets/main-lesson.mp4"
+        cues={SAMPLE_CUES}
+        decisionAdapter={decisionAdapter}
+        onAnalyticsEvent={handleAnalyticsEvent}
+        onLiveSyncEvent={handleLiveSyncEvent}
+        onLiveSyncStatus={setSyncStatus}
+      />
+    </main>
+  );
+}
+
+export default App;

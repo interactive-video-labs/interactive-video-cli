@@ -3,7 +3,7 @@
   "id": "angular",
   "name": "Angular Wrapper",
   "layer": "wrapper",
-  "description": "Angular (15+) starter template built on @interactive-video-labs/angular and @interactive-video-labs/core with @Input() bindings, @Output() events, and live-sync support.",
+  "description": "Angular (15+) starter template built on @interactive-video-labs/angular and @interactive-video-labs/core with @Input() bindings, @Output() event emitters, and live-sync support.",
   "packageName": "@interactive-video-labs/angular",
   "corePackage": "@interactive-video-labs/core",
   "frameworkVersion": ">=15.0.0",

@@ -1,0 +1,136 @@
+from __future__ import annotations
+
+import os
+from typing import Any
+
+from flask import Flask, jsonify, request
+
+PROJECT_NAME = "{{projectName}}"
+API_BASE_URL = "{{apiBaseUrl}}"
+
+# In-memory starter stores; replace with SQLAlchemy 2.x / backend-core persistence.
+_SESSIONS: dict[str, dict[str, Any]] = {}
+_DECISIONS: list[dict[str, Any]] = []
+_PROJECTS: dict[str, dict[str, Any]] = {}
+
+
+def create_app(test_config: dict[str, Any] | None = None) -> Flask:
+    app = Flask(PROJECT_NAME)
+    app.config.from_mapping(
+        PROJECT_NAME=PROJECT_NAME,
+        API_BASE_URL=os.getenv("IVLABS_API_BASE_URL", API_BASE_URL),
+    )
+
+    if test_config:
+        app.config.update(test_config)
+
+    @app.get("/health")
+    def health() -> tuple[Any, int]:
+        return (
+            jsonify(
+                {
+                    "status": "ok",
+                    "project": PROJECT_NAME,
+                    "backend": "flask",
+                    "apiBaseUrl": app.config["API_BASE_URL"],
+                }
+            ),
+            200,
+        )
+
+    @app.post("/api/v1/transitions/validate")
+    def validate_transition() -> tuple[Any, int]:
+        payload = request.get_json(silent=True) or {}
+        choice_id = str(payload.get("choice_id", "")).strip()
+        allowed_choices = payload.get("allowed_choices")
+
+        if not choice_id:
+            return jsonify({"valid": False, "reason": "choice_id is required"}), 400
+
+        allowed = list(allowed_choices) if isinstance(allowed_choices, list) and allowed_choices else [choice_id]
+        valid = choice_id in allowed
+
+        return (
+            jsonify(
+                {
+                    "valid": valid,
+                    "reason": None if valid else "choice_id not in allowed_choices",
+                    "normalized_target_segment_id": f"seg-{choice_id}" if valid else None,
+                }
+            ),
+            200,
+        )
+
+    @app.post("/api/v1/decisions")
+    def record_decision() -> tuple[Any, int]:
+        payload = request.get_json(silent=True) or {}
+        session_id = str(payload.get("sessionId", "")).strip()
+        segment_id = str(payload.get("segmentId", "")).strip()
+        cue_id = str(payload.get("cueId", "")).strip()
+
+        if not session_id or not segment_id or not cue_id:
+            return (
+                jsonify(
+                    {
+                        "recorded": False,
+                        "error": "sessionId, segmentId, and cueId are required",
+                    }
+                ),
+                400,
+            )
+
+        record = {
+            "sessionId": session_id,
+            "segmentId": segment_id,
+            "cueId": cue_id,
+            "interactionType": payload.get("interactionType", "choice"),
+            "response": payload.get("response"),
+            "targetSegmentId": payload.get("targetSegmentId"),
+            "timestampSec": payload.get("timestampSec"),
+        }
+        _DECISIONS.append(record)
+
+        session = _SESSIONS.setdefault(
+            session_id,
+            {
+                "sessionId": session_id,
+                "currentSegmentId": segment_id,
+                "decisionsCount": 0,
+            },
+        )
+        session["decisionsCount"] = int(session["decisionsCount"]) + 1
+        if record["targetSegmentId"]:
+            session["currentSegmentId"] = record["targetSegmentId"]
+
+        return (
+            jsonify({"recorded": True, "count": len(_DECISIONS), "decision": record}),
+            200,
+        )
+
+    @app.get("/api/v1/sessions/<session_id>")
+    def get_session(session_id: str) -> tuple[Any, int]:
+        session = _SESSIONS.get(session_id)
+        if not session:
+            return jsonify({"detail": f"Session '{session_id}' not found"}), 404
+        return jsonify(session), 200
+
+    @app.get("/api/v1/projects/<project_id>")
+    def get_project(project_id: str) -> tuple[Any, int]:
+        project = _PROJECTS.get(project_id)
+        if not project:
+            return (
+                jsonify(
+                    {
+                        "projectId": project_id,
+                        "name": PROJECT_NAME,
+                        "status": "starter-stub",
+                    }
+                ),
+                200,
+            )
+        return jsonify(project), 200
+
+    return app
+
+
+app = create_app()

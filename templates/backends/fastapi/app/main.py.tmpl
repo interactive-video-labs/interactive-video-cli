@@ -1,0 +1,99 @@
+from __future__ import annotations
+
+import os
+from typing import Any
+
+from fastapi import FastAPI, HTTPException
+from pydantic import BaseModel, Field
+
+PROJECT_NAME = "{{projectName}}"
+API_BASE_URL = "{{apiBaseUrl}}"
+
+
+class TransitionValidateRequest(BaseModel):
+    current_node: str
+    choice_id: str
+    allowed_choices: list[str] = Field(default_factory=list)
+    session_id: str | None = None
+
+
+class DecisionRecordRequest(BaseModel):
+    sessionId: str
+    segmentId: str
+    cueId: str
+    interactionType: str = "choice"
+    response: Any = None
+    targetSegmentId: str | None = None
+    timestampSec: float | None = None
+
+
+app = FastAPI(
+    title=f"{PROJECT_NAME} API",
+    version="0.1.0",
+)
+
+# In-memory starter stores; replace with SQLAlchemy 2.x / interactive-video-backend-core persistence.
+_SESSIONS: dict[str, dict[str, Any]] = {}
+_DECISIONS: list[dict[str, Any]] = []
+_PROJECTS: dict[str, dict[str, Any]] = {}
+
+
+@app.get("/health")
+def health() -> dict[str, Any]:
+    return {
+        "status": "ok",
+        "project": PROJECT_NAME,
+        "backend": "fastapi",
+        "apiBaseUrl": os.getenv("IVLABS_API_BASE_URL", API_BASE_URL),
+    }
+
+
+@app.post("/api/v1/transitions/validate")
+def validate_transition(payload: TransitionValidateRequest) -> dict[str, Any]:
+    allowed = payload.allowed_choices or [payload.choice_id]
+    valid = payload.choice_id in allowed
+    return {
+        "valid": valid,
+        "reason": None if valid else "choice_id not in allowed_choices",
+        "normalized_target_segment_id": f"seg-{payload.choice_id}" if valid else None,
+    }
+
+
+@app.post("/api/v1/decisions")
+def record_decision(payload: DecisionRecordRequest) -> dict[str, Any]:
+    record = payload.model_dump()
+    _DECISIONS.append(record)
+
+    session = _SESSIONS.setdefault(
+        payload.sessionId,
+        {
+            "sessionId": payload.sessionId,
+            "currentSegmentId": payload.segmentId,
+            "decisionsCount": 0,
+        },
+    )
+    session["decisionsCount"] = int(session["decisionsCount"]) + 1
+    if payload.targetSegmentId:
+        session["currentSegmentId"] = payload.targetSegmentId
+
+    return {"recorded": True, "count": len(_DECISIONS), "decision": record}
+
+
+@app.get("/api/v1/sessions/{session_id}")
+def get_session(session_id: str) -> dict[str, Any]:
+    session = _SESSIONS.get(session_id)
+    if not session:
+        raise HTTPException(status_code=404, detail=f"Session '{session_id}' not found")
+    return session
+
+
+@app.get("/api/v1/projects/{project_id}")
+def get_project(project_id: str) -> dict[str, Any]:
+    project = _PROJECTS.get(project_id)
+    if not project:
+        return {
+            "projectId": project_id,
+            "name": PROJECT_NAME,
+            "status": "starter-stub",
+        }
+    return project

@@ -1,0 +1,41 @@
+{
+  "$schema": "./template.schema.json",
+  "id": "svelte",
+  "name": "Svelte Wrapper",
+  "layer": "wrapper",
+  "description": "Svelte and SvelteKit starter template built on @interactive-video-labs/svelte and @interactive-video-labs/core with declarative action props, DOM events, reactive cues/translations, and live-sync controls.",
+  "packageName": "@interactive-video-labs/svelte",
+  "corePackage": "@interactive-video-labs/core",
+  "frameworkVersion": ">=4.0.0",
+  "placeholders": [
+    "projectName",
+    "coreVersion",
+    "wrapperVersion",
+    "apiBaseUrl"
+  ],
+  "dependencies": {
+    "@interactive-video-labs/core": "{{coreVersion}}",
+    "@interactive-video-labs/svelte": "{{wrapperVersion}}"
+  },
+  "files": [
+    {
+      "source": "package.json.tmpl",
+      "target": "package.json"
+    },
+    {
+      "source": "src/App.svelte.tmpl",
+      "target": "src/App.svelte"
+    }
+  ],
+  "configDefaults": {
+    "wrapper": "svelte",
+    "corePackage": "@interactive-video-labs/core",
+    "routes": {
+      "health": "/health",
+      "validateTransition": "/api/v1/transitions/validate",
+      "recordDecision": "/api/v1/decisions",
+      "sessionState": "/api/v1/sessions/{sessionId}",
+      "projectBundle": "/api/v1/projects/{projectId}"
+    }
+  }
+}

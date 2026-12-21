@@ -1,0 +1,69 @@
+import { CommonModule } from "@angular/common";
+import { Component } from "@angular/core";
+import {
+  LocalStorageDecisionAdapter,
+  type CuePoint,
+  type LiveSyncEvent,
+  type LiveSyncStatus,
+} from "@interactive-video-labs/core";
+import { InteractiveVideoComponent } from "@interactive-video-labs/angular";
+
+@Component({
+  selector: "app-root",
+  standalone: true,
+  imports: [CommonModule, InteractiveVideoComponent],
+  template: `
+    <main style="max-width: 960px; margin: 2rem auto; padding: 0 1rem">
+      <header style="margin-bottom: 1rem">
+        <h1>{{projectName}}</h1>
+        <p style="opacity: 0.75">
+          Backend API: <code>{{apiBaseUrl}}</code> · Sync:
+          <strong>{{ syncStatus }}</strong> · Last: <code>{{ lastEvent }}</code>
+        </p>
+      </header>
+
+      <iv-interactive-video
+        [videoUrl]="videoUrl"
+        [cues]="cues"
+        [decisionAdapter]="decisionAdapter"
+        (analyticsEvent)="onAnalyticsEvent($event)"
+        (liveSyncEvent)="onLiveSyncEvent($event)"
+        (liveSyncStatusChange)="onLiveSyncStatus($event)"
+      />
+    </main>
+  `,
+})
+export class AppComponent {
+  readonly videoUrl = "https://interactive-video-labs.github.io/assets/main-lesson.mp4";
+  readonly decisionAdapter = new LocalStorageDecisionAdapter();
+
+  syncStatus: LiveSyncStatus = "disconnected";
+  lastEvent = "none";
+
+  readonly cues: CuePoint[] = [
+    {
+      id: "intro-branch",
+      time: 8,
+      segmentId: "seg-intro",
+      label: "Choose depth",
+      interactionType: "choice-video-segment-change",
+      prompt: "Select your learning path",
+      options: [
+        { id: "opt-overview", label: "Overview", targetSegmentId: "seg-overview" },
+        { id: "opt-deep-dive", label: "Deep Dive", targetSegmentId: "seg-deep-dive" },
+      ],
+    },
+  ];
+
+  onAnalyticsEvent(event: { type?: string; cueId?: string }): void {
+    this.lastEvent = `${event?.type ?? "analytics"}:${event?.cueId ?? ""}`;
+  }
+
+  onLiveSyncEvent(event: LiveSyncEvent): void {
+    this.lastEvent = `live:${event.type}`;
+  }
+
+  onLiveSyncStatus(status: LiveSyncStatus): void {
+    this.syncStatus = status;
+  }
+}

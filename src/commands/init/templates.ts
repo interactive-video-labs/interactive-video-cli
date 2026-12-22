@@ -22,6 +22,7 @@ function interpolateTemplate(content: string, ctx: TemplateContext): string {
     .replaceAll("{{backend}}", ctx.backend)
     .replaceAll("{{corePackage}}", ctx.corePackage)
     .replaceAll("{{coreVersion}}", ctx.coreVersion)
+    .replaceAll("{{backendVersion}}", ctx.backendVersion)
     .replaceAll("{{wrapperPackage}}", ctx.wrapperPackage)
     .replaceAll("{{wrapperVersion}}", ctx.wrapperVersion)
     .replaceAll("{{profileName}}", ctx.profileName)

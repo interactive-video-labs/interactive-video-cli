@@ -49,6 +49,23 @@ describe("buildPythonInstallArgs", () => {
       args: ["install", "--no-interaction"],
     });
   });
+
+  it("installs pyproject manifests with uv and pip", () => {
+    expect(buildPythonInstallArgs("uv", "pyproject.toml")).toEqual({
+      command: "uv",
+      args: ["pip", "install", "."],
+    });
+    expect(buildPythonInstallArgs("pip", "pyproject.toml")).toEqual({
+      command: "python",
+      args: ["-m", "pip", "install", "."],
+    });
+  });
+
+  it("rejects Poetry when the project has no pyproject manifest", () => {
+    expect(() => buildPythonInstallArgs("poetry", "requirements.txt")).toThrow(
+      /Poetry requires a pyproject.toml/
+    );
+  });
 });
 
 describe("runPythonInstall", () => {

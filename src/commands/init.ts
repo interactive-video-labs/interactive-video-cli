@@ -22,7 +22,9 @@ export async function runInit(targetDir: string | undefined, opts: InitOptions =
     writeSchema,
     writeTemplates,
     shouldInstall,
+    shouldInstallPython,
     pm,
+    pyTool,
     isInteractive,
   } = answers;
 
@@ -36,6 +38,7 @@ export async function runInit(targetDir: string | undefined, opts: InitOptions =
     backend,
     corePackage: DEFAULT_IVLABS_CONFIG.corePackage,
     coreVersion: "^0.1.0",
+    backendVersion: "^0.1.0",
     wrapperPackage: WRAPPER_PACKAGES[wrapper],
     wrapperVersion: "^0.1.0",
     profileName,
@@ -100,6 +103,8 @@ export async function runInit(targetDir: string | undefined, opts: InitOptions =
     backend,
     shouldInstall,
     pm,
+    shouldInstallPython,
+    pyTool,
     isInteractive,
     opts,
   });

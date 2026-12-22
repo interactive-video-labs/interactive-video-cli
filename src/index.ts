@@ -121,7 +121,7 @@ program
       writeTemplates: opts.templates,
       install: opts.install,
       pm: opts.pm,
-      pythonInstall: Boolean(opts.pythonInstall),
+      pythonInstall: opts.pythonInstall,
       pyTool: opts.pyTool,
       dryRunInstall: Boolean(opts.dryRunInstall),
       yes: Boolean(opts.yes),

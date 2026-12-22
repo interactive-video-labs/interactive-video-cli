@@ -5,10 +5,10 @@ import { afterEach, describe, expect, it } from "vitest";
 import {
   buildInstallArgs,
   detectPackageManager,
+  hasIgnoredPnpmBuildScriptsError,
   parsePackageManager,
   runPackageInstall,
 } from "../../src/utils/packageManager.js";
-
 
 
 const tempDirs: string[] = [];
@@ -72,6 +72,20 @@ describe("buildInstallArgs", () => {
     expect(buildInstallArgs("pnpm", ["zod"])).toEqual(["add", "zod"]);
     expect(buildInstallArgs("yarn", ["zod"])).toEqual(["add", "zod"]);
     expect(buildInstallArgs("npm", ["zod"])).toEqual(["install", "zod"]);
+  });
+});
+
+describe("hasIgnoredPnpmBuildScriptsError", () => {
+  it("recognizes pnpm's ignored build scripts failure", () => {
+    expect(
+      hasIgnoredPnpmBuildScriptsError(
+        "ERR_PNPM_IGNORED_BUILDS Ignored build scripts: esbuild"
+      )
+    ).toBe(true);
+  });
+
+  it("does not mistake unrelated pnpm failures for ignored build scripts", () => {
+    expect(hasIgnoredPnpmBuildScriptsError("ERR_PNPM_FETCH_500")).toBe(false);
   });
 });
 

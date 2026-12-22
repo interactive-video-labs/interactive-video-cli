@@ -98,6 +98,8 @@ ivlabs bundle diff ./bundle-a.json ./bundle-b.json
 | `--backend-url <url>` | `string` | `http://localhost:8000` | Initial backend base URL. |
 | `--install` | `boolean` | `false` | Install dependencies after scaffolding. |
 | `--pm <manager>` | `string` | auto | Package manager (`npm`, `pnpm`, `yarn`). |
+| `--python-install` | `boolean` | prompt / `false` with `--yes` | Install backend Python dependencies. |
+| `--py-tool <tool>` | `string` | inferred / pip for generated `pyproject.toml` | Python installer (`uv`, `pip`, `poetry`). |
 | `--dry-run-install` | `boolean` | `false` | Print the install command without executing it. |
 | `-y, --yes` | `boolean` | `false` | Use non-interactive defaults. |
 | `--no-interactive` | `boolean` | `false` | Disable interactive prompts. |

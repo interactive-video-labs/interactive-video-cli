@@ -62,10 +62,19 @@ export function buildPythonInstallArgs(
 ): { command: string; args: string[] } {
   switch (tool) {
     case "uv":
+      if (requirementsFile === "pyproject.toml") {
+        return { command: "uv", args: ["pip", "install", "."] };
+      }
       return { command: "uv", args: ["pip", "install", "-r", requirementsFile] };
     case "poetry":
+      if (requirementsFile !== "pyproject.toml") {
+        throw new Error("Poetry requires a pyproject.toml manifest.");
+      }
       return { command: "poetry", args: ["install", "--no-interaction"] };
     case "pip":
+      if (requirementsFile === "pyproject.toml") {
+        return { command: "python", args: ["-m", "pip", "install", "."] };
+      }
       return { command: "python", args: ["-m", "pip", "install", "-r", requirementsFile] };
   }
 }

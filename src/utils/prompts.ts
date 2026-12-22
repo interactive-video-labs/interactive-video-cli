@@ -185,6 +185,7 @@ export function createPrompter(forceNonInteractive = false): Prompter {
           if (typeof input.setRawMode === "function") {
             input.setRawMode(Boolean(previousRawMode));
           }
+          input.pause();
         };
 
         const onKeypress = (_str: string, key: Key | undefined) => {
@@ -228,6 +229,7 @@ export function createPrompter(forceNonInteractive = false): Prompter {
       closed = true;
       rl?.close();
       rl = null;
+      input.pause();
       output.write("\x1b[?25h");
     },
   };

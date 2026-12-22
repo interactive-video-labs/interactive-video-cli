@@ -1,8 +1,17 @@
 {
   "name": "@interactive-video-labs/cli",
   "version": "0.1.0",
-  "description": "Advanced CLI for Interactive Video Labs—project scaffolding (migrated from archived ivlabs-create), cue/graph validation, bundle hygiene, backend sync, and live telemetry.",
+  "description": "CLI for Interactive Video Labs: project scaffolding, cue/graph validation, bundle hygiene, backend sync, and live telemetry.",
   "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
   "bin": {
     "ivlabs": "./dist/index.js"
   },
@@ -10,14 +19,32 @@
     "dist",
     "templates"
   ],
+  "publishConfig": {
+    "access": "public"
+  },
   "scripts": {
     "dev": "tsx src/index.ts",
     "build": "tsc -p tsconfig.json",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "prepack": "pnpm run typecheck && pnpm run build"
   },
-  "keywords": [],
-  "author": "",
-  "license": "ISC",
+  "keywords": [
+    "interactive-video",
+    "cli",
+    "scaffolding",
+    "video-labs",
+    "ivlabs"
+  ],
+  "author": "Taj",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/interactive-video-labs/interactive-video-cli.git"
+  },
+  "homepage": "https://github.com/interactive-video-labs/interactive-video-cli#readme",
+  "bugs": {
+    "url": "https://github.com/interactive-video-labs/interactive-video-cli/issues"
+  },
   "devEngines": {
     "packageManager": {
       "name": "pnpm",

@@ -9,6 +9,8 @@ export interface InstallOptions {
   pm: PackageManager;
   packages?: string[];
   dryRun?: boolean;
+  /** When true on pnpm, runs `pnpm approve-builds` if install exits due to ignored build scripts. */
+  approveBuilds?: boolean;
 }
 
 export interface InstallResult {
@@ -20,11 +22,23 @@ export interface InstallResult {
   dryRun: boolean;
 }
 
+const VALID_PACKAGE_MANAGERS = new Set<PackageManager>(["npm", "pnpm", "yarn"]);
+
 const LOCKFILES: Array<{ file: string; pm: PackageManager }> = [
   { file: "pnpm-lock.yaml", pm: "pnpm" },
   { file: "yarn.lock", pm: "yarn" },
   { file: "package-lock.json", pm: "npm" },
 ];
+
+export function parsePackageManager(value: string): PackageManager {
+  const normalized = value.trim().toLowerCase();
+  if (!VALID_PACKAGE_MANAGERS.has(normalized as PackageManager)) {
+    throw new Error(
+      `Unsupported package manager "${value}". Expected one of: npm, pnpm, yarn.`
+    );
+  }
+  return normalized as PackageManager;
+}
 
 export async function detectPackageManager(cwd: string): Promise<PackageManager> {
   for (const entry of LOCKFILES) {
@@ -36,7 +50,6 @@ export async function detectPackageManager(cwd: string): Promise<PackageManager>
     }
   }
 
-  // Default to pnpm for this workspace, or npm if preferred
   return "pnpm";
 }
 
@@ -47,7 +60,6 @@ export function buildInstallArgs(pm: PackageManager, packages: string[] = []): s
 
   switch (pm) {
     case "pnpm":
-      return ["add", ...packages];
     case "yarn":
       return ["add", ...packages];
     case "npm":
@@ -55,11 +67,71 @@ export function buildInstallArgs(pm: PackageManager, packages: string[] = []): s
   }
 }
 
+function quoteWinArg(arg: string): string {
+  if (arg.length === 0) return '""';
+  if (/[\s"&()^<>|]/.test(arg)) {
+    return `"${arg.replace(/"/g, '\\"')}"`;
+  }
+  return arg;
+}
+
+function spawnOnce(
+  command: string,
+  args: string[],
+  cwd: string,
+  isWin: boolean
+): Promise<{ code: number | null; error?: NodeJS.ErrnoException }> {
+  return new Promise((resolve) => {
+    const child = isWin
+      ? spawn([quoteWinArg(command), ...args.map(quoteWinArg)].join(" "), {
+          cwd,
+          stdio: "inherit",
+          windowsHide: true,
+          shell: true,
+        })
+      : spawn(command, args, {
+          cwd,
+          stdio: "inherit",
+          windowsHide: true,
+        });
+
+    child.once("error", (err: NodeJS.ErrnoException) => {
+      resolve({ code: null, error: err });
+    });
+
+    child.once("close", (code) => {
+      resolve({ code });
+    });
+  });
+}
+
+async function execPmCommand(
+  pm: PackageManager,
+  args: string[],
+  cwd: string
+): Promise<number> {
+  const isWin = process.platform === "win32";
+  const primaryCommand = isWin ? `${pm}.cmd` : pm;
+
+  let outcome = await spawnOnce(primaryCommand, args, cwd, isWin);
+  if (outcome.error?.code === "ENOENT" && primaryCommand !== pm) {
+    outcome = await spawnOnce(pm, args, cwd, isWin);
+  }
+
+  if (outcome.error) {
+    throw outcome.error;
+  }
+
+  return outcome.code ?? 1;
+}
+
+export async function runPnpmApproveBuilds(cwd: string): Promise<number> {
+  return await execPmCommand("pnpm", ["approve-builds"], cwd);
+}
+
 export async function runPackageInstall(opts: InstallOptions): Promise<InstallResult> {
   const packages = opts.packages ?? [];
   const args = buildInstallArgs(opts.pm, packages);
-  const isWin = process.platform === "win32";
-  const command = isWin ? `${opts.pm}.cmd` : opts.pm;
 
   if (opts.dryRun) {
     return {
@@ -72,29 +144,25 @@ export async function runPackageInstall(opts: InstallOptions): Promise<InstallRe
     };
   }
 
-  return await new Promise<InstallResult>((resolve, reject) => {
-    const child = spawn(command, args, {
-      cwd: opts.cwd,
-      stdio: "inherit",
-      windowsHide: true,
-      shell: isWin,
-    });
+  let exitCode = await execPmCommand(opts.pm, args, opts.cwd);
 
-    child.on("error", (err) => reject(err));
-    child.on("close", (code) => {
-      const exitCode = code ?? 1;
-      if (exitCode !== 0) {
-        reject(new Error(`${opts.pm} ${args.join(" ")} exited with code ${exitCode}`));
-        return;
-      }
-      resolve({
-        pm: opts.pm,
-        cwd: opts.cwd,
-        command: opts.pm,
-        args,
-        exitCode,
-        dryRun: false,
-      });
-    });
-  });
+  if (exitCode !== 0 && opts.pm === "pnpm" && opts.approveBuilds) {
+    const approveCode = await runPnpmApproveBuilds(opts.cwd);
+    if (approveCode === 0) {
+      exitCode = await execPmCommand("pnpm", args, opts.cwd);
+    }
+  }
+
+  if (exitCode !== 0) {
+    throw new Error(`${opts.pm} ${args.join(" ")} exited with code ${exitCode}`);
+  }
+
+  return {
+    pm: opts.pm,
+    cwd: opts.cwd,
+    command: opts.pm,
+    args,
+    exitCode,
+    dryRun: false,
+  };
 }

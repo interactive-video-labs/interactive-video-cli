@@ -5,20 +5,20 @@
   "layer": "backend",
   "description": "Python FastAPI starter template built on interactive-video-labs-fastapi and SQLAlchemy 2.x for decision persistence, session state, and node-transition validation.",
   "packageName": "interactive-video-labs-fastapi",
-  "corePackage": "interactive-video-backend-core",
+  "corePackage": "interactive-video-labs-core",
   "runtime": "python>=3.10",
   "placeholders": [
     "projectName",
     "backendVersion",
-    "coreVersion",
+    "pythonCoreVersion",
     "apiBaseUrl"
   ],
   "dependencies": {
-    "interactive-video-backend-core": "{{coreVersion}}",
+    "interactive-video-labs-core": "{{pythonCoreVersion}}",
     "interactive-video-labs-fastapi": "{{backendVersion}}",
-    "fastapi": ">=0.110.0",
-    "uvicorn": ">=0.29.0",
-    "sqlalchemy": ">=2.0.0"
+    "fastapi": ">=0.115.0",
+    "uvicorn": ">=0.30.0",
+    "sqlalchemy[asyncio]": ">=2.0.0"
   },
   "files": [
     {

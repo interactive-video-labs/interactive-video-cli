@@ -8,7 +8,7 @@
   <img src="https://img.shields.io/npm/l/@interactive-video-labs/cli" alt="NPM License" />
   <img src="https://img.shields.io/npm/d18m/@interactive-video-labs/cli?style=flat-square" alt="NPM Downloads" />
   <a href="https://github.com/interactive-video-labs/interactive-video-cli/actions">
-    <img src="https://github.com/interactive-video-labs/interactive-video-cli/actions/workflows/release.yml/badge.svg" alt="Build Status" />
+    <img src="https://github.com/interactive-video-labs/interactive-video-cli/actions/workflows/publish.yml/badge.svg" alt="Build Status" />
   </a>
   <a href="CODE_OF_CONDUCT.md">
     <img src="https://img.shields.io/badge/code_of_conduct-enforced-blue.svg" alt="Code of Conduct Enforced" />
@@ -98,6 +98,8 @@ ivlabs bundle diff ./bundle-a.json ./bundle-b.json
 | `--backend-url <url>` | `string` | `http://localhost:8000` | Initial backend base URL. |
 | `--install` | `boolean` | `false` | Install dependencies after scaffolding. |
 | `--pm <manager>` | `string` | auto | Package manager (`npm`, `pnpm`, `yarn`). |
+| `--python-install` | `boolean` | prompt / `false` with `--yes` | Install backend Python dependencies into `server/.venv`. |
+| `--py-tool <tool>` | `string` | inferred / pip for generated `pyproject.toml` | Python installer (`uv`, `pip`, `poetry`). |
 | `--dry-run-install` | `boolean` | `false` | Print the install command without executing it. |
 | `-y, --yes` | `boolean` | `false` | Use non-interactive defaults. |
 | `--no-interactive` | `boolean` | `false` | Disable interactive prompts. |

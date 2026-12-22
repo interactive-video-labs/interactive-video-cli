@@ -20,6 +20,9 @@ import {
   type WrapperKind,
 } from "./config/ivlabsConfig.js";
 
+import { detectPackageManager, runPackageInstall, type PackageManager } from "./utils/packageManager.js";
+import path from "node:path";
+
 interface GlobalOptions {
   json?: boolean;
   config?: string;
@@ -28,6 +31,7 @@ interface GlobalOptions {
 
 const VALID_WRAPPERS: readonly WrapperKind[] = ["react", "vue", "angular", "svelte"];
 const VALID_BACKENDS: readonly BackendKind[] = ["none", "fastapi", "flask"];
+const VALID_PACKAGE_MANAGERS = new Set<PackageManager>(["npm", "pnpm", "yarn"]);
 
 function parseWrapper(value: string): WrapperKind {
   const normalized = value.toLowerCase().replace(/^@interactive-video-labs\//, "");
@@ -43,6 +47,16 @@ function parseBackend(value: string): BackendKind {
     return normalized as BackendKind;
   }
   throw new InvalidArgumentError(`Expected backend one of: ${VALID_BACKENDS.join(", ")}`);
+}
+
+function parsePackageManager(value: string): PackageManager {
+  const normalized = value.trim().toLowerCase();
+  if (!VALID_PACKAGE_MANAGERS.has(normalized as PackageManager)) {
+    throw new InvalidArgumentError(
+      `Unsupported package manager "${value}". Expected one of: npm, pnpm, yarn.`
+    );
+  }
+  return normalized as PackageManager;
 }
 
 function parsePositiveNumber(value: string): number {
@@ -79,25 +93,34 @@ async function getSyncProfile() {
 // Scaffolding & legacy ivlabs-create compatibility
 program
   .command("init [dir]")
-  .description("Scaffold a new Interactive Video Labs project (interactive step-by-step by default)")
-  .option("-w, --wrapper <type>", "react | vue | angular | svelte", parseWrapper)
-  .option("-b, --backend <type>", "none | fastapi | flask", parseBackend)
-  .option("--backend-url <url>", "Backend base URL for the initial profile")
-  .option("--no-starter-bundle", "Skip generating starter bundle.json")
-  .option("--no-schema", "Skip generating ivlabs.schema.json")
-  .option("-y, --yes", "Accept defaults/flags without interactive prompts")
-  .option("--no-interactive", "Disable step-by-step prompts")
-  .action(async (dir, opts) => {
-    const globals = getGlobals();
+  .description("Initialize an Interactive Video Labs project")
+  .option("-w, --wrapper <wrapper>", "Frontend wrapper (react | vue | angular | svelte)")
+  .option("-b, --backend <backend>", "Backend adapter (none | fastapi | flask)")
+  .option("--backend-url <url>", "Backend base URL")
+  .option("--starter-bundle", "Create starter lesson bundle (bundle.json)")
+  .option("--schema", "Write JSON Schema file (ivlabs.schema.json)")
+  .option("--templates", "Scaffold wrapper & backend starter templates")
+  .option("--no-templates", "Skip wrapper & backend starter templates")
+  .option("--install", "Install dependencies after scaffolding")
+  .option("--pm <manager>", "Package manager (npm | pnpm | yarn)", parsePackageManager)
+  .option("--dry-run-install", "Print install command without executing")
+  .option("-y, --yes", "Non-interactive defaults")
+  .option("--no-interactive", "Disable interactive prompts")
+  .action(async (dir: string | undefined, opts) => {
+    const globals = program.optsWithGlobals<{ profile?: string; json?: boolean }>();
     await runInit(dir, {
       wrapper: opts.wrapper,
       backend: opts.backend,
       profile: globals.profile,
       backendUrl: opts.backendUrl,
-      starterBundle: Boolean(opts.starterBundle),
-      writeSchema: Boolean(opts.schema),
+      starterBundle: opts.starterBundle,
+      writeSchema: opts.schema,
+      writeTemplates: opts.templates,
+      install: opts.install,
+      pm: opts.pm,
+      dryRunInstall: Boolean(opts.dryRunInstall),
       yes: Boolean(opts.yes),
-      interactive: Boolean(opts.interactive),
+      interactive: opts.interactive,
       json: Boolean(globals.json),
     });
   });
@@ -108,6 +131,8 @@ program
   .option("-w, --wrapper <type>", "react | vue | angular | svelte", parseWrapper, "react")
   .option("-b, --backend <type>", "none | fastapi | flask", parseBackend, "none")
   .option("-q, --quiet", "Suppress deprecation warning")
+  .option("--install", "Install dependencies after scaffolding")
+  .option("--pm <manager>", "npm | pnpm | yarn", parsePackageManager)
   .action(async (dir, opts) => {
     await runLegacyCreate(dir, {
       wrapper: opts.wrapper,
@@ -309,4 +334,25 @@ program
     });
   });
 
+//install dependencies subcommand for convenience, since ivlabs projects are often scaffolded without a package manager lockfile
+
+program
+  .command("install [packages...]")
+  .description("Install dependencies using npm, pnpm, or yarn")
+  .option("--pm <manager>", "npm | pnpm | yarn (auto-detected from lockfile if omitted)", parsePackageManager)
+  .option("--cwd <dir>", "Target project directory", ".")
+  .option("--dry-run", "Print the install command without executing")
+  .action(async (packages: string[], opts) => {
+    const cwd = path.resolve(process.cwd(), opts.cwd);
+    const pm = opts.pm ?? (await detectPackageManager(cwd));
+    const res = await runPackageInstall({
+      cwd,
+      pm,
+      packages,
+      dryRun: Boolean(opts.dryRun),
+    });
+    if (getGlobals().json) {
+      process.stdout.write(`${JSON.stringify(res, null, 2)}\n`);
+    }
+  });
 await program.parseAsync(process.argv);

@@ -26,6 +26,7 @@ export interface TemplateContext {
   backend: BackendKind;
   corePackage: string;
   coreVersion: string;
+  pythonCoreVersion: string;
   backendVersion: string;
   wrapperPackage: string;
   wrapperVersion: string;

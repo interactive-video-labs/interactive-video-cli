@@ -5,16 +5,16 @@
   "layer": "backend",
   "description": "Python Flask starter template built on interactive-video-labs-flask and SQLAlchemy persistence for decision recording, session state, and node-transition validation.",
   "packageName": "interactive-video-labs-flask",
-  "corePackage": "interactive-video-backend-core",
+  "corePackage": "interactive-video-labs-core",
   "runtime": "python>=3.10",
   "placeholders": [
     "projectName",
     "backendVersion",
-    "coreVersion",
+    "pythonCoreVersion",
     "apiBaseUrl"
   ],
   "dependencies": {
-    "interactive-video-backend-core": "{{coreVersion}}",
+    "interactive-video-labs-core": "{{pythonCoreVersion}}",
     "interactive-video-labs-flask": "{{backendVersion}}",
     "flask": ">=3.0.0",
     "gunicorn": ">=22.0.0",

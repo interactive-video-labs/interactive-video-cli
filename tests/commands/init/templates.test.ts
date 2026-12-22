@@ -30,7 +30,9 @@ describe("materializeBackend", () => {
         backend,
         corePackage: "@interactive-video-labs/core",
         coreVersion: "^0.1.0",
-        backendVersion: "^0.1.0",
+        pythonCoreVersion: ">=0.3.2,<0.4.0",
+        backendVersion:
+          backend === "fastapi" ? ">=0.3.2,<0.4.0" : ">=0.1.3,<0.2.0",
         wrapperPackage: "@interactive-video-labs/react",
         wrapperVersion: "^0.1.0",
         profileName: "local",
@@ -43,7 +45,15 @@ describe("materializeBackend", () => {
         path.join(dest, "server", "pyproject.toml"),
         "utf8"
       );
-      expect(manifest).toContain(`interactive-video-labs-${backend} = "^0.1.0"`);
+      expect(manifest).toContain(
+        'interactive-video-labs-core = ">=0.3.2,<0.4.0"'
+      );
+      expect(manifest).toContain(
+        backend === "fastapi"
+          ? 'interactive-video-labs-fastapi = ">=0.3.2,<0.4.0"'
+          : 'interactive-video-labs-flask = ">=0.1.3,<0.2.0"'
+      );
+      expect(manifest).not.toContain("{{pythonCoreVersion}}");
       expect(manifest).not.toContain("{{backendVersion}}");
     }
   );

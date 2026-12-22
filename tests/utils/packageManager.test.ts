@@ -9,6 +9,8 @@ import {
   runPackageInstall,
 } from "../../src/utils/packageManager.js";
 
+
+
 const tempDirs: string[] = [];
 
 async function makeTempDir(): Promise<string> {
@@ -92,3 +94,15 @@ describe("runPackageInstall", () => {
     });
   });
 });
+
+const VALID_PYTHON_TOOLS = new Set<PythonTool>(["uv", "pip", "poetry"]);
+
+export function parsePythonTool(value: string): PythonTool {
+  const normalized = value.trim().toLowerCase();
+  if (!VALID_PYTHON_TOOLS.has(normalized as PythonTool)) {
+    throw new Error(
+      `Unsupported Python tool "${value}". Expected one of: uv, pip, poetry.`
+    );
+  }
+  return normalized as PythonTool;
+}

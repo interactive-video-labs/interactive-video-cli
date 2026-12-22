@@ -22,6 +22,7 @@ import {
 
 import { detectPackageManager, runPackageInstall, type PackageManager } from "./utils/packageManager.js";
 import path from "node:path";
+import { parsePythonTool } from "./utils/pythonInstaller.js";
 
 interface GlobalOptions {
   json?: boolean;
@@ -103,6 +104,8 @@ program
   .option("--no-templates", "Skip wrapper & backend starter templates")
   .option("--install", "Install dependencies after scaffolding")
   .option("--pm <manager>", "Package manager (npm | pnpm | yarn)", parsePackageManager)
+  .option("--python-install", "Install Python backend dependencies when a backend is selected")
+  .option("--py-tool <tool>", "uv | pip | poetry", parsePythonTool)
   .option("--dry-run-install", "Print install command without executing")
   .option("-y, --yes", "Non-interactive defaults")
   .option("--no-interactive", "Disable interactive prompts")
@@ -118,6 +121,8 @@ program
       writeTemplates: opts.templates,
       install: opts.install,
       pm: opts.pm,
+      pythonInstall: Boolean(opts.pythonInstall),
+      pyTool: opts.pyTool,
       dryRunInstall: Boolean(opts.dryRunInstall),
       yes: Boolean(opts.yes),
       interactive: opts.interactive,

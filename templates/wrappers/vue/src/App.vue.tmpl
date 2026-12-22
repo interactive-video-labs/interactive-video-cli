@@ -1,0 +1,67 @@
+<script setup lang="ts">
+import { ref } from "vue";
+import {
+  LocalStorageDecisionAdapter,
+  type CuePoint,
+  type LiveSyncEvent,
+  type LiveSyncStatus,
+} from "@interactive-video-labs/core";
+import InteractiveVideo from "@interactive-video-labs/vue";
+import "@interactive-video-labs/core/dist/style.css";
+
+const projectName = "{{projectName}}";
+const apiBaseUrl = "{{apiBaseUrl}}";
+
+const videoUrl = ref("https://interactive-video-labs.github.io/assets/main-lesson.mp4");
+const syncStatus = ref<LiveSyncStatus>("disconnected");
+const lastEvent = ref<string>("none");
+const decisionAdapter = new LocalStorageDecisionAdapter();
+
+const cues = ref<CuePoint[]>([
+  {
+    id: "intro-branch",
+    time: 8,
+    segmentId: "seg-intro",
+    label: "Choose depth",
+    interactionType: "choice-video-segment-change",
+    prompt: "Select your learning path",
+    options: [
+      { id: "opt-overview", label: "Overview", targetSegmentId: "seg-overview" },
+      { id: "opt-deep-dive", label: "Deep Dive", targetSegmentId: "seg-deep-dive" },
+    ],
+  },
+]);
+
+function handleAnalyticsEvent(event: { type?: string; cueId?: string }): void {
+  lastEvent.value = `${event.type ?? "analytics"}:${event.cueId ?? ""}`;
+}
+
+function handleLiveSyncEvent(event: LiveSyncEvent): void {
+  lastEvent.value = `live:${event.type}`;
+}
+
+function handleLiveSyncStatus(status: LiveSyncStatus): void {
+  syncStatus.value = status;
+}
+</script>
+
+<template>
+  <main style="max-width: 960px; margin: 2rem auto; padding: 0 1rem">
+    <header style="margin-bottom: 1rem">
+      <h1>{{ projectName }}</h1>
+      <p style="opacity: 0.75">
+        Backend API: <code>{{ apiBaseUrl }}</code> · Sync: <strong>{{ syncStatus }}</strong> · Last:
+        <code>{{ lastEvent }}</code>
+      </p>
+    </header>
+
+    <InteractiveVideo
+      :video-url="videoUrl"
+      :cues="cues"
+      :decision-adapter="decisionAdapter"
+      :on-analytics-event="handleAnalyticsEvent"
+      :on-live-sync-event="handleLiveSyncEvent"
+      :on-live-sync-status="handleLiveSyncStatus"
+    />
+  </main>
+</template>

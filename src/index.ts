@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-import { Command } from "commander";
+import { Command, InvalidArgumentError } from "commander";
 import { runInit } from "./commands/init.js";
 import { runLegacyCreate } from "./commands/create.js";
 import { runMigrate } from "./commands/migrate.js";
@@ -13,12 +13,44 @@ import {
 } from "./commands/sync.js";
 import { runWatchDebuggerImport, runWatchRoom } from "./commands/watch.js";
 import { runDoctor } from "./commands/doctor.js";
-import { loadIvLabsConfig, resolveBackendSyncProfile } from "./config/ivlabsConfig.js";
+import {
+  loadIvLabsConfig,
+  resolveBackendSyncProfile,
+  type BackendKind,
+  type WrapperKind,
+} from "./config/ivlabsConfig.js";
 
 interface GlobalOptions {
   json?: boolean;
   config?: string;
   profile?: string;
+}
+
+const VALID_WRAPPERS: readonly WrapperKind[] = ["react", "vue", "angular", "svelte"];
+const VALID_BACKENDS: readonly BackendKind[] = ["none", "fastapi", "flask"];
+
+function parseWrapper(value: string): WrapperKind {
+  const normalized = value.toLowerCase().replace(/^@interactive-video-labs\//, "");
+  if ((VALID_WRAPPERS as readonly string[]).includes(normalized)) {
+    return normalized as WrapperKind;
+  }
+  throw new InvalidArgumentError(`Expected wrapper one of: ${VALID_WRAPPERS.join(", ")}`);
+}
+
+function parseBackend(value: string): BackendKind {
+  const normalized = value.toLowerCase().replace(/^interactive-video-labs-/, "");
+  if ((VALID_BACKENDS as readonly string[]).includes(normalized)) {
+    return normalized as BackendKind;
+  }
+  throw new InvalidArgumentError(`Expected backend one of: ${VALID_BACKENDS.join(", ")}`);
+}
+
+function parsePositiveNumber(value: string): number {
+  const parsed = Number(value);
+  if (!Number.isFinite(parsed) || parsed <= 0) {
+    throw new InvalidArgumentError(`Expected a positive number, got "${value}"`);
+  }
+  return parsed;
 }
 
 const program = new Command();
@@ -47,22 +79,34 @@ async function getSyncProfile() {
 // Scaffolding & legacy ivlabs-create compatibility
 program
   .command("init [dir]")
-  .description("Scaffold a new Interactive Video Labs project")
-  .option("-w, --wrapper <type>", "react | vue | angular | svelte", "react")
-  .option("-b, --backend <type>", "none | fastapi | flask", "none")
+  .description("Scaffold a new Interactive Video Labs project (interactive step-by-step by default)")
+  .option("-w, --wrapper <type>", "react | vue | angular | svelte", parseWrapper)
+  .option("-b, --backend <type>", "none | fastapi | flask", parseBackend)
+  .option("--backend-url <url>", "Backend base URL for the initial profile")
+  .option("--no-starter-bundle", "Skip generating starter bundle.json")
+  .option("--no-schema", "Skip generating ivlabs.schema.json")
+  .option("-y, --yes", "Accept defaults/flags without interactive prompts")
+  .option("--no-interactive", "Disable step-by-step prompts")
   .action(async (dir, opts) => {
+    const globals = getGlobals();
     await runInit(dir, {
       wrapper: opts.wrapper,
       backend: opts.backend,
-      json: Boolean(getGlobals().json),
+      profile: globals.profile,
+      backendUrl: opts.backendUrl,
+      starterBundle: Boolean(opts.starterBundle),
+      writeSchema: Boolean(opts.schema),
+      yes: Boolean(opts.yes),
+      interactive: Boolean(opts.interactive),
+      json: Boolean(globals.json),
     });
   });
 
 program
   .command("create [dir]")
   .description("[Deprecated] Alias for `ivlabs init` (migrated from archived ivlabs-create)")
-  .option("-w, --wrapper <type>", "react | vue | angular | svelte", "react")
-  .option("-b, --backend <type>", "none | fastapi | flask", "none")
+  .option("-w, --wrapper <type>", "react | vue | angular | svelte", parseWrapper, "react")
+  .option("-b, --backend <type>", "none | fastapi | flask", parseBackend, "none")
   .option("-q, --quiet", "Suppress deprecation warning")
   .action(async (dir, opts) => {
     await runLegacyCreate(dir, {
@@ -105,7 +149,7 @@ graphCmd
 graphCmd
   .command("simulate <bundle>")
   .description("Walk branching transitions and cues in the terminal")
-  .option("--max-steps <n>", "Maximum transition steps", (v) => Number(v), 25)
+  .option("--max-steps <n>", "Maximum transition steps", parsePositiveNumber, 25)
   .option("--choice <value...>", "Scripted choice index or targetSegmentId per branch")
   .action(async (bundle, opts) => {
     await runGraphSimulate(bundle, {
@@ -166,6 +210,7 @@ syncCmd
   .requiredOption("--choice <id>", "Submitted choice ID")
   .option("--allowed <ids...>", "Allowed choices for the current node")
   .option("--session <id>", "Optional session ID")
+  .option("--project <id>", "Optional project ID")
   .action(async (opts) => {
     const profile = await getSyncProfile();
     await runSyncValidateTransition(profile, {
@@ -173,6 +218,7 @@ syncCmd
       choiceId: opts.choice,
       allowedChoices: opts.allowed,
       sessionId: opts.session,
+      projectId: opts.project,
       json: Boolean(getGlobals().json),
     });
   });
@@ -213,7 +259,7 @@ watchCmd
   .option("--token <token>", "Optional auth token query param")
   .option("--events <types...>", "Filter by event discriminator (e.g. poll:tally playback:sync)")
   .option("--out <ndjsonFile>", "Append received envelopes as NDJSON")
-  .option("--duration <sec>", "Auto-stop after N seconds", (v) => Number(v))
+  .option("--duration <sec>", "Auto-stop after N seconds", parsePositiveNumber)
   .option("--no-reconnect", "Exit immediately on disconnect")
   .action(async (opts) => {
     await runWatchRoom({

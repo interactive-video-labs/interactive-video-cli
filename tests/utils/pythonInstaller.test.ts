@@ -81,8 +81,16 @@ describe("runPythonInstall", () => {
     expect(res).toEqual({
       tool: "uv",
       cwd: dir,
+      environment: ".venv",
       command: "uv",
-      args: ["pip", "install", "-r", "requirements.txt"],
+      args: [
+        "pip",
+        "install",
+        "--python",
+        path.join(dir, ".venv", process.platform === "win32" ? "Scripts/python.exe" : "bin/python"),
+        "-r",
+        "requirements.txt",
+      ],
       exitCode: 0,
       dryRun: true,
     });

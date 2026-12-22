@@ -136,7 +136,7 @@ export async function runInit(targetDir: string | undefined, opts: InitOptions =
     if (pythonInstallResult) {
       const mode = pythonInstallResult.dryRun ? " (dry-run)" : "";
       console.log(
-        `Python dependencies: ${pythonInstallResult.command} ${pythonInstallResult.args.join(" ")}${mode}`
+        `Python dependencies (${pythonInstallResult.environment}): ${pythonInstallResult.command} ${pythonInstallResult.args.join(" ")}${mode}`
       );
     }
   }

@@ -39,7 +39,11 @@ describe("runInitInstallers", () => {
     expect(result.pythonInstallResult).toEqual({
       tool: "pip",
       cwd: serverDir,
-      command: "python",
+      environment: ".venv",
+      command: path.join(
+        ".venv",
+        process.platform === "win32" ? "Scripts/python.exe" : "bin/python"
+      ),
       args: ["-m", "pip", "install", "."],
       exitCode: 0,
       dryRun: true,
@@ -66,8 +70,19 @@ describe("runInitInstallers", () => {
     expect(result.pythonInstallResult).toEqual({
       tool: "uv",
       cwd: serverDir,
+      environment: ".venv",
       command: "uv",
-      args: ["pip", "install", "."],
+      args: [
+        "pip",
+        "install",
+        "--python",
+        path.join(
+          serverDir,
+          ".venv",
+          process.platform === "win32" ? "Scripts/python.exe" : "bin/python"
+        ),
+        ".",
+      ],
       exitCode: 0,
       dryRun: true,
     });

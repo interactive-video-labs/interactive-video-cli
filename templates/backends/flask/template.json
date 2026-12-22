@@ -18,7 +18,7 @@
     "interactive-video-labs-flask": "{{backendVersion}}",
     "flask": ">=3.0.0",
     "gunicorn": ">=22.0.0",
-    "sqlalchemy": ">=2.0.0"
+    "sqlalchemy[asyncio]": ">=2.0.0"
   },
   "files": [
     {

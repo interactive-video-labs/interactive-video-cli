@@ -27,7 +27,8 @@ function interpolateTemplate(content: string, ctx: TemplateContext): string {
     .replaceAll("{{wrapperPackage}}", ctx.wrapperPackage)
     .replaceAll("{{wrapperVersion}}", ctx.wrapperVersion)
     .replaceAll("{{profileName}}", ctx.profileName)
-    .replaceAll("{{backendUrl}}", ctx.backendUrl);
+    .replaceAll("{{backendUrl}}", ctx.backendUrl)
+    .replaceAll("{{apiBaseUrl}}", ctx.backendUrl);
 }
 
 async function copyTemplateTree(

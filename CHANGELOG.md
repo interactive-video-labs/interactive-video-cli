@@ -1,3 +1,24 @@
+## v0.1.2 2026-12-23
+
+### Added
+
+- enhance Python dependency management and update templates
+- add Python dependency management options and update related templates
+- refactor init command and add Python dependency management
+
+### Changed
+
+- Merge pull request #16 from interactive-video-labs/alert-autofix-1
+- Merge pull request #15 from interactive-video-labs/alert-autofix-2
+- Incomplete string escaping or encoding
+- Incomplete string escaping or encoding
+- Merge pull request #14 from taj54/main
+- main' into main
+- Merge pull request #13 from interactive-video-labs/dependabot/github_actions/taj54/universal-version-bump-1.7.2
+- Templates updated
+- bump taj54/universal-version-bump from 1.7.0 to 1.7.2
+- Configure Dependabot for npm and GitHub Actions
+
 ## v0.1.1 2026-12-22
 
 ### Changed

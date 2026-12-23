@@ -25,7 +25,8 @@ export interface PythonInstallResult {
 function quoteWinArg(arg: string): string {
   if (arg.length === 0) return '""';
   if (/[\s"&()^<>|]/.test(arg)) {
-    return `"${arg.replace(/"/g, '\\"')}"`;
+    const escaped = arg.replace(/\\/g, "\\\\").replace(/"/g, '\\"');
+    return `"${escaped}"`;
   }
   return arg;
 }

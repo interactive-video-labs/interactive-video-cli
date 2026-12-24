@@ -1,5 +1,7 @@
 # @interactive-video-labs/cli
 
+
+
 <p align="center">
   <img src="https://interactive-video-labs.github.io/img/logo.svg" width="200px" alt="Interactive Video Labs Logo" />
 </p>
@@ -26,6 +28,8 @@
     <img src="https://img.shields.io/github/last-commit/interactive-video-labs/interactive-video-cli" alt="Last Commit" />
   </a>
 </p>
+
+[![Architecture diagram](https://gitdiagram.com/diagram-badge.svg)](https://gitdiagram.com/interactive-video-labs/interactive-video-cli?utm_source=readme&utm_medium=badge)
 
 Welcome to `@interactive-video-labs/cli` (`ivlabs`) — the official command-line interface for Interactive Video Labs, superseding the archived `ivlabs-create` scaffolder.
 

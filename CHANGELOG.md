@@ -1,3 +1,22 @@
+## v0.2.0 2026-12-26
+
+### Added
+
+- add CLI commands for bundle, graph, scaffold, sync, watch, and workspace functionalities
+- add watch command with debugger and room functionalities
+- implement doctor command for environment checks and validation
+- implement BackendHttpClient and related types for backend communication
+
+### Changed
+
+- Merge pull request #21 from taj54/main
+- Merge pull request #20 from taj54/main
+- main' into main
+- Refactor migration and sync commands
+- Merge pull request #19 from taj54/main
+- Merge pull request #18 from taj54/main
+- Update README.md
+
 ## v0.1.2 2026-12-23
 
 ### Added

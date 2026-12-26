@@ -2,7 +2,7 @@
 import { Command, InvalidArgumentError } from "commander";
 import { runInit } from "./commands/init.js";
 import { runLegacyCreate } from "./commands/create.js";
-import { runMigrate } from "./commands/migrate.js";
+import { runMigrate } from "./commands/migrate/index.js";
 import { runGraphSimulate, runGraphValidate } from "./commands/graph/index.js";
 import { runBundleDiff, runBundlePack } from "./commands/bundle/index.js";
 import {
@@ -10,7 +10,7 @@ import {
   runSyncReplay,
   runSyncSession,
   runSyncValidateTransition,
-} from "./commands/sync.js";
+} from "./commands/sync/index.js";
 import { runWatchDebuggerImport, runWatchRoom } from "./commands/watch.js";
 import { runDoctor } from "./commands/doctor/index.js";
 import {

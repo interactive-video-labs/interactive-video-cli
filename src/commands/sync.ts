@@ -6,7 +6,7 @@ import {
   DEFAULT_BACKEND_ROUTES,
   type BackendAdapterKind,
   type BackendRouteTemplates,
-} from "../adapters/backendHttp.js";
+} from "../adapters/backendHttp/index.js";
 
 export type { BackendAdapterKind };
 export type SyncRouteConfig = BackendRouteTemplates;

@@ -9,7 +9,9 @@ export async function fileExists(targetPath: string): Promise<boolean> {
   }
 }
 
-export async function readJsonSafe(targetPath: string): Promise<Record<string, unknown> | null> {
+export async function readJsonSafe(
+  targetPath: string
+): Promise<Record<string, unknown> | null> {
   try {
     const raw = await readFile(targetPath, "utf8");
     const parsed = JSON.parse(raw) as unknown;

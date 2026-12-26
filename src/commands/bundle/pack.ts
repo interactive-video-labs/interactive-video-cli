@@ -4,7 +4,7 @@ import {
   normalizeAndParseLessonBundle,
   type LessonBundle as IVLabsProjectBundle,
 } from "../../schema/lessonBundle.js";
-import { validateProject, type ProjectBundle } from "../graph.js";
+import { validateProject, type ProjectBundle } from "../graph/index.js";
 import type { BundlePackReport, PackOptions } from "./types.js";
 
 export function extractPersistenceBundle(raw: unknown): {

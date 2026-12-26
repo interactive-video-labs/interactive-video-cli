@@ -1,8 +1,9 @@
 import { execFile } from "node:child_process";
 import path from "node:path";
 import { promisify } from "node:util";
-import { fileExists, parseMajorVersion, readJsonSafe } from "./fs.js";
+import { fileExists, parseMajorVersion, readJsonSafe } from "../../utils/fs.js";
 import type { DoctorCheckResult } from "./types.js";
+
 
 const execFileAsync = promisify(execFile);
 

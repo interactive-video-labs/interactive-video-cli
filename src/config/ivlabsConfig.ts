@@ -1,6 +1,6 @@
 import { access, readFile } from "node:fs/promises";
 import path from "node:path";
-import type { BackendAdapterKind, BackendSyncProfile, SyncRouteConfig } from "../commands/sync.js";
+import type { BackendAdapterKind, BackendSyncProfile, SyncRouteConfig } from "../commands/sync/index.js";
 
 export type WrapperKind = "react" | "vue" | "angular" | "svelte";
 export type BackendKind = "none" | "fastapi" | "flask";

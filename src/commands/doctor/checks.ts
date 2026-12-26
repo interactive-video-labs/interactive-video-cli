@@ -1,64 +1,12 @@
-import { access, readFile } from "node:fs/promises";
-import path from "node:path";
 import { execFile } from "node:child_process";
+import path from "node:path";
 import { promisify } from "node:util";
+import { fileExists, parseMajorVersion, readJsonSafe } from "./fs.js";
+import type { DoctorCheckResult } from "./types.js";
 
 const execFileAsync = promisify(execFile);
 
-export type DoctorStatus = "pass" | "warn" | "fail";
-
-export interface DoctorCheckResult {
-  id: string;
-  label: string;
-  status: DoctorStatus;
-  message: string;
-  detail?: Record<string, unknown>;
-}
-
-export interface DoctorOptions {
-  configPath?: string;
-  backendUrl?: string;
-  openApiPath?: string;
-  strict?: boolean;
-  json?: boolean;
-}
-
-export interface DoctorReport {
-  directory: string;
-  passed: number;
-  warnings: number;
-  failures: number;
-  healthy: boolean;
-  checks: DoctorCheckResult[];
-}
-
-async function fileExists(targetPath: string): Promise<boolean> {
-  try {
-    await access(targetPath);
-    return true;
-  } catch {
-    return false;
-  }
-}
-
-async function readJsonSafe(targetPath: string): Promise<Record<string, unknown> | null> {
-  try {
-    const raw = await readFile(targetPath, "utf8");
-    const parsed = JSON.parse(raw) as unknown;
-    return parsed && typeof parsed === "object" && !Array.isArray(parsed)
-      ? (parsed as Record<string, unknown>)
-      : null;
-  } catch {
-    return null;
-  }
-}
-
-function parseMajorVersion(versionText: string): number | null {
-  const match = versionText.trim().match(/^v?(\d+)/);
-  return match ? Number(match[1]) : null;
-}
-
-async function checkNodeRuntime(): Promise<DoctorCheckResult> {
+export async function checkNodeRuntime(): Promise<DoctorCheckResult> {
   const major = parseMajorVersion(process.version);
   if (major !== null && major >= 20) {
     return {
@@ -76,7 +24,7 @@ async function checkNodeRuntime(): Promise<DoctorCheckResult> {
   };
 }
 
-async function checkPnpm(): Promise<DoctorCheckResult> {
+export async function checkPnpm(): Promise<DoctorCheckResult> {
   try {
     const { stdout } = await execFileAsync("pnpm", ["--version"], { timeout: 5_000 });
     return {
@@ -95,7 +43,7 @@ async function checkPnpm(): Promise<DoctorCheckResult> {
   }
 }
 
-async function checkConfigAndPackages(
+export async function checkConfigAndPackages(
   dest: string,
   configPath?: string
 ): Promise<DoctorCheckResult[]> {
@@ -196,7 +144,7 @@ async function checkConfigAndPackages(
   return results;
 }
 
-async function checkBackendHealth(backendUrl: string): Promise<DoctorCheckResult> {
+export async function checkBackendHealth(backendUrl: string): Promise<DoctorCheckResult> {
   const healthUrl = `${backendUrl.replace(/\/+$/, "")}/health`;
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), 5_000);
@@ -229,7 +177,7 @@ async function checkBackendHealth(backendUrl: string): Promise<DoctorCheckResult
   }
 }
 
-async function checkOpenApiDrift(dest: string, openApiPath: string): Promise<DoctorCheckResult> {
+export async function checkOpenApiDrift(dest: string, openApiPath: string): Promise<DoctorCheckResult> {
   const resolved = path.resolve(dest, openApiPath);
   const spec = await readJsonSafe(resolved);
   if (!spec) {
@@ -264,53 +212,4 @@ async function checkOpenApiDrift(dest: string, openApiPath: string): Promise<Doc
     status: "pass",
     message: `OpenAPI spec verified (${pathCount} path(s), expected sync routes present).`,
   };
-}
-
-export async function runDoctor(targetDir = ".", opts: DoctorOptions = {}): Promise<DoctorReport> {
-  const dest = path.resolve(process.cwd(), targetDir);
-  const checks: DoctorCheckResult[] = [];
-
-  checks.push(await checkNodeRuntime());
-  checks.push(await checkPnpm());
-  checks.push(...(await checkConfigAndPackages(dest, opts.configPath)));
-
-  if (opts.backendUrl) {
-    checks.push(await checkBackendHealth(opts.backendUrl));
-  }
-
-  if (opts.openApiPath) {
-    checks.push(await checkOpenApiDrift(dest, opts.openApiPath));
-  }
-
-  const passed = checks.filter((c) => c.status === "pass").length;
-  const warnings = checks.filter((c) => c.status === "warn").length;
-  const failures = checks.filter((c) => c.status === "fail").length;
-  const healthy = opts.strict ? failures === 0 && warnings === 0 : failures === 0;
-
-  const report: DoctorReport = {
-    directory: dest,
-    passed,
-    warnings,
-    failures,
-    healthy,
-    checks,
-  };
-
-  if (opts.json) {
-    process.stdout.write(`${JSON.stringify(report, null, 2)}\n`);
-  } else {
-    console.log(
-      `Doctor (${dest}): ${passed} passed, ${warnings} warning(s), ${failures} failure(s)`
-    );
-    for (const check of checks) {
-      const tag = check.status === "pass" ? "PASS" : check.status === "warn" ? "WARN" : "FAIL";
-      console.log(`  [${tag}] ${check.label}: ${check.message}`);
-    }
-  }
-
-  if (!healthy) {
-    process.exitCode = 1;
-  }
-
-  return report;
 }

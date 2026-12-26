@@ -1,6 +1,6 @@
 {
   "name": "@interactive-video-labs/cli",
-  "version": "0.1.2",
+  "version": "0.2.0",
   "description": "CLI for Interactive Video Labs: project scaffolding, cue/graph validation, bundle hygiene, backend sync, and live telemetry.",
   "type": "module",
   "engines": {

@@ -3,7 +3,7 @@ import path from "node:path";
 import {
   formatLiveSyncEnvelope,
   startWsMonitor,
-} from "../adapters/wsMonitor.js";
+} from "../adapters/wsMonitor/index.js";
 
 export type LiveSyncEventType =
   | "room:state"

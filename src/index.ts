@@ -11,7 +11,7 @@ import {
   runSyncSession,
   runSyncValidateTransition,
 } from "./commands/sync/index.js";
-import { runWatchDebuggerImport, runWatchRoom } from "./commands/watch.js";
+import { runWatchDebuggerImport, runWatchRoom } from "./commands/watch/index.js";
 import { runDoctor } from "./commands/doctor/index.js";
 import {
   loadIvLabsConfig,

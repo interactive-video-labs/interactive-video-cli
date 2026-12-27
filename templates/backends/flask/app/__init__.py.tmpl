@@ -7,22 +7,54 @@ from flask import Flask, jsonify, request
 
 PROJECT_NAME = "{{projectName}}"
 API_BASE_URL = "{{apiBaseUrl}}"
+DATABASE_URL = os.getenv(
+    "IVLABS_DATABASE_URL",
+    os.getenv("DATABASE_URL", "sqlite:///./ivlabs.db"),
+)
 
-# In-memory starter stores; replace with SQLAlchemy 2.x / backend-core persistence.
+# Optional adapter hooks from `interactive-video-labs-flask` / backend core.
+# Verify exact factory/blueprint exports against your pinned package version before removing fallbacks.
+try:
+    from interactive_video_labs_flask import create_app as _create_adapter_app  # type: ignore[import-not-found]
+except ImportError:  # pragma: no cover
+    _create_adapter_app = None
+
+try:
+    from interactive_video_labs_flask import register_routes as _register_adapter_routes  # type: ignore[import-not-found]
+except ImportError:  # pragma: no cover
+    _register_adapter_routes = None
+
+# Fallback starter stores used only when the adapter's SQLAlchemy repository is not wired.
 _SESSIONS: dict[str, dict[str, Any]] = {}
 _DECISIONS: list[dict[str, Any]] = []
 _PROJECTS: dict[str, dict[str, Any]] = {}
 
 
 def create_app(test_config: dict[str, Any] | None = None) -> Flask:
-    app = Flask(PROJECT_NAME)
+    resolved_api_base_url = os.getenv("IVLABS_API_BASE_URL", API_BASE_URL)
+
+    if _create_adapter_app is not None:
+        app = _create_adapter_app(
+            database_url=DATABASE_URL,
+            config={
+                "PROJECT_NAME": PROJECT_NAME,
+                "API_BASE_URL": resolved_api_base_url,
+            },
+        )
+    else:
+        app = Flask(PROJECT_NAME)
+
     app.config.from_mapping(
         PROJECT_NAME=PROJECT_NAME,
-        API_BASE_URL=os.getenv("IVLABS_API_BASE_URL", API_BASE_URL),
+        API_BASE_URL=resolved_api_base_url,
+        DATABASE_URL=DATABASE_URL,
     )
 
     if test_config:
         app.config.update(test_config)
+
+    if _register_adapter_routes is not None and _create_adapter_app is None:
+        _register_adapter_routes(app)
 
     @app.get("/health")
     def health() -> tuple[Any, int]:
@@ -32,6 +64,7 @@ def create_app(test_config: dict[str, Any] | None = None) -> Flask:
                     "status": "ok",
                     "project": PROJECT_NAME,
                     "backend": "flask",
+                    "adapter": "interactive-video-labs-flask",
                     "apiBaseUrl": app.config["API_BASE_URL"],
                 }
             ),
@@ -47,7 +80,11 @@ def create_app(test_config: dict[str, Any] | None = None) -> Flask:
         if not choice_id:
             return jsonify({"valid": False, "reason": "choice_id is required"}), 400
 
-        allowed = list(allowed_choices) if isinstance(allowed_choices, list) and allowed_choices else [choice_id]
+        allowed = (
+            list(allowed_choices)
+            if isinstance(allowed_choices, list) and allowed_choices
+            else [choice_id]
+        )
         valid = choice_id in allowed
 
         return (
@@ -64,9 +101,9 @@ def create_app(test_config: dict[str, Any] | None = None) -> Flask:
     @app.post("/api/v1/decisions")
     def record_decision() -> tuple[Any, int]:
         payload = request.get_json(silent=True) or {}
-        session_id = str(payload.get("sessionId", "")).strip()
-        segment_id = str(payload.get("segmentId", "")).strip()
-        cue_id = str(payload.get("cueId", "")).strip()
+        session_id = str(payload.get("sessionId") or payload.get("session_id") or "").strip()
+        segment_id = str(payload.get("segmentId") or payload.get("segment_id") or "").strip()
+        cue_id = str(payload.get("cueId") or payload.get("cue_id") or "").strip()
 
         if not session_id or not segment_id or not cue_id:
             return (
@@ -85,8 +122,9 @@ def create_app(test_config: dict[str, Any] | None = None) -> Flask:
             "cueId": cue_id,
             "interactionType": payload.get("interactionType", "choice"),
             "response": payload.get("response"),
-            "targetSegmentId": payload.get("targetSegmentId"),
+            "targetSegmentId": payload.get("targetSegmentId") or payload.get("target_segment_id"),
             "timestampSec": payload.get("timestampSec"),
+            "metadata": payload.get("metadata") if isinstance(payload.get("metadata"), dict) else {},
         }
         _DECISIONS.append(record)
 
@@ -96,15 +134,24 @@ def create_app(test_config: dict[str, Any] | None = None) -> Flask:
                 "sessionId": session_id,
                 "currentSegmentId": segment_id,
                 "decisionsCount": 0,
+                "history": [],
             },
         )
         session["decisionsCount"] = int(session["decisionsCount"]) + 1
         if record["targetSegmentId"]:
             session["currentSegmentId"] = record["targetSegmentId"]
+        session["history"].append(record)
 
         return (
-            jsonify({"recorded": True, "count": len(_DECISIONS), "decision": record}),
-            200,
+            jsonify(
+                {
+                    "status": "saved",
+                    "recorded": True,
+                    "count": len(_DECISIONS),
+                    "decision": record,
+                }
+            ),
+            201,
         )
 
     @app.get("/api/v1/sessions/<session_id>")

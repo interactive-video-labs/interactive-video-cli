@@ -1,3 +1,10 @@
+## v0.2.6 2026-12-27
+
+### Changed
+
+- Merge pull request #36 from taj54/main
+- pnpm pack updated
+
 ## v0.2.4 2026-12-27
 
 ### Changed

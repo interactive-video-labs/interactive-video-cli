@@ -1,5 +1,5 @@
-export { runBundleDiff } from "./diff.js";
-export { extractPersistenceBundle, runBundlePack } from "./pack.js";
+export { runBundleDiff } from "./diff";
+export { extractPersistenceBundle, runBundlePack } from "./pack";
 export type {
   BundleDiffReport,
   BundlePackReport,
@@ -11,4 +11,4 @@ export type {
   PackOptions,
   TranslationDictionary,
   VideoSegment,
-} from "./types.js";
+} from "./types";

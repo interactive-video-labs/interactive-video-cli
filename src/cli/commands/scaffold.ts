@@ -1,10 +1,10 @@
 import type { Command } from "commander";
-import { runLegacyCreate } from "../../commands/create.js";
-import { runInit } from "../../commands/init.js";
-import { runMigrate } from "../../commands/migrate/index.js";
-import { parsePythonTool } from "../../utils/pythonInstaller.js";
-import { getGlobals } from "../program.js";
-import { parseBackend, parsePackageManager, parseWrapper } from "../parsers.js";
+import { runLegacyCreate } from "../../commands/create";
+import { runInit } from "../../commands/init";
+import { runMigrate } from "../../commands/migrate/index";
+import { parsePythonTool } from "../../utils/pythonInstaller";
+import { getGlobals } from "../program";
+import { parseBackend, parsePackageManager, parseWrapper } from "../parsers";
 
 export function registerScaffoldCommands(program: Command): void {
   program

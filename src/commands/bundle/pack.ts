@@ -3,9 +3,9 @@ import path from "node:path";
 import {
   normalizeAndParseLessonBundle,
   type LessonBundle as IVLabsProjectBundle,
-} from "../../schema/lessonBundle.js";
-import { validateProject, type ProjectBundle } from "../graph/index.js";
-import type { BundlePackReport, PackOptions } from "./types.js";
+} from "../../schema/lessonBundle";
+import { validateProject, type ProjectBundle } from "../graph/index";
+import type { BundlePackReport, PackOptions } from "./types";
 
 export function extractPersistenceBundle(raw: unknown): {
   bundle: IVLabsProjectBundle;

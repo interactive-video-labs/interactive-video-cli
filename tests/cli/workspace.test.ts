@@ -1,13 +1,13 @@
 import path from "node:path";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { createProgram } from "../../src/cli/program.js";
-import { registerWorkspaceCommands } from "../../src/cli/commands/workspace.js";
-import { runDoctor } from "../../src/commands/doctor/index.js";
+import { createProgram } from "../../src/cli/program";
+import { registerWorkspaceCommands } from "../../src/cli/commands/workspace";
+import { runDoctor } from "../../src/commands/doctor/index";
 import {
   loadIvLabsConfig,
   resolveBackendSyncProfile,
-} from "../../src/config/ivlabsConfig.js";
-import { detectPackageManager, runPackageInstall } from "../../src/utils/packageManager.js";
+} from "../../src/config/ivlabsConfig";
+import { detectPackageManager, runPackageInstall } from "../../src/utils/packageManager";
 
 vi.mock("../../src/commands/doctor/index.js", () => ({ runDoctor: vi.fn() }));
 vi.mock("../../src/config/ivlabsConfig.js", () => ({

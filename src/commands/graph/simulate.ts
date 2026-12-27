@@ -1,7 +1,7 @@
 import { stdin as input, stdout as output } from "node:process";
 import { createInterface } from "node:readline/promises";
-import { loadBundle } from "./loader.js";
-import type { GraphSimulateOptions, SimulationStepTrace } from "./types.js";
+import { loadBundle } from "./loader";
+import type { GraphSimulateOptions, SimulationStepTrace } from "./types";
 
 export async function runGraphSimulate(
   bundlePath: string,

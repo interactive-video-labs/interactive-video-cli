@@ -1,9 +1,9 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { createProgram, getGlobals, getSyncProfile } from "../../src/cli/program.js";
+import { createProgram, getGlobals, getSyncProfile } from "../../src/cli/program";
 import {
   loadIvLabsConfig,
   resolveBackendSyncProfile,
-} from "../../src/config/ivlabsConfig.js";
+} from "../../src/config/ivlabsConfig";
 
 vi.mock("../../src/config/ivlabsConfig.js", () => ({
   loadIvLabsConfig: vi.fn(),

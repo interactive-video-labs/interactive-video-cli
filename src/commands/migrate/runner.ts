@@ -4,14 +4,14 @@ import {
   detectLegacyState,
   normalizeBackend,
   normalizeWrapper,
-} from "./detect.js";
-import { sanitizeProjectBundles } from "./sanitize.js";
+} from "./detect";
+import { sanitizeProjectBundles } from "./sanitize";
 import type {
   MigratedIvLabsConfig,
   MigrateOptions,
   MigrationReport,
-} from "./types.js";
-import { fileExists } from "../../utils/fs.js";
+} from "./types";
+import { fileExists } from "../../utils/fs";
 
 export async function runMigrate(
   targetDir = ".",

@@ -1,6 +1,6 @@
-import type { BackendKind, WrapperKind } from "../../config/ivlabsConfig.js";
-import type { PackageManager } from "../../utils/packageManager.js";
-import type { PythonTool } from "../../utils/pythonInstaller.js";
+import type { BackendKind, WrapperKind } from "../../config/ivlabsConfig";
+import type { PackageManager } from "../../utils/packageManager";
+import type { PythonTool } from "../../utils/pythonInstaller";
 
 export interface InitOptions {
   wrapper?: WrapperKind;

@@ -1,4 +1,4 @@
-import type { WsMonitorConfig } from "./types.js";
+import type { WsMonitorConfig } from "./types";
 
 export function buildLiveSyncUrl(
   config: Pick<WsMonitorConfig, "url" | "roomId" | "clientId" | "role" | "token">

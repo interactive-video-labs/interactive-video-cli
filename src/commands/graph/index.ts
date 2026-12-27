@@ -1,6 +1,6 @@
-export { loadBundle } from "./loader.js";
-export { runGraphValidate } from "./runner.js";
-export { runGraphSimulate } from "./simulate.js";
+export { loadBundle } from "./loader";
+export { runGraphValidate } from "./runner";
+export { runGraphSimulate } from "./simulate";
 export type {
   ChoiceOption,
   CuePoint,
@@ -13,5 +13,5 @@ export type {
   ValidationIssue,
   ValidationSeverity,
   VideoSegment,
-} from "./types.js";
-export { hasValidationErrors, validateProject } from "./validate.js";
+} from "./types";
+export { hasValidationErrors, validateProject } from "./validate";

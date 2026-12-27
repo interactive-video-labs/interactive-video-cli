@@ -1,13 +1,13 @@
 import path from "node:path";
 import type { Command } from "commander";
-import { runDoctor } from "../../commands/doctor/index.js";
+import { runDoctor } from "../../commands/doctor/index";
 import {
   loadIvLabsConfig,
   resolveBackendSyncProfile,
-} from "../../config/ivlabsConfig.js";
-import { detectPackageManager, runPackageInstall } from "../../utils/packageManager.js";
-import { getGlobals } from "../program.js";
-import { parsePackageManager } from "../parsers.js";
+} from "../../config/ivlabsConfig";
+import { detectPackageManager, runPackageInstall } from "../../utils/packageManager";
+import { getGlobals } from "../program";
+import { parsePackageManager } from "../parsers";
 
 export function registerWorkspaceCommands(program: Command): void {
   program

@@ -4,11 +4,11 @@ export {
   checkNodeRuntime,
   checkOpenApiDrift,
   checkPnpm,
-} from "./checks.js";
-export { runDoctor } from "./runner.js";
+} from "./checks";
+export { runDoctor } from "./runner";
 export type {
   DoctorCheckResult,
   DoctorOptions,
   DoctorReport,
   DoctorStatus,
-} from "./types.js";
+} from "./types";

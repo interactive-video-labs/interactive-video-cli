@@ -8,7 +8,7 @@ import {
   hasIgnoredPnpmBuildScriptsError,
   parsePackageManager,
   runPackageInstall,
-} from "../../src/utils/packageManager.js";
+} from "../../src/utils/packageManager";
 
 
 const tempDirs: string[] = [];

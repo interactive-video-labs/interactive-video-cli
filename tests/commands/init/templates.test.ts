@@ -2,8 +2,8 @@ import { mkdtemp, readFile, rm } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
-import { materializeBackend } from "../../../src/commands/init/templates.js";
-import type { TemplateContext } from "../../../src/commands/init/types.js";
+import { materializeBackend } from "../../../src/commands/init/templates";
+import type { TemplateContext } from "../../../src/commands/init/types";
 
 const tempDirs: string[] = [];
 

@@ -11,7 +11,7 @@ import {
   toSyncApiError,
   type BackendSyncProfile,
   type DecisionLedgerEntry,
-} from "../../src/commands/sync/index.js";
+} from "../../src/commands/sync/index";
 
 // Mock the adapter layer used by the sync barrel exports
 const mocks = vi.hoisted(() => ({

@@ -1,6 +1,6 @@
 import type { Command } from "commander";
-import { runBundleDiff, runBundlePack } from "../../commands/bundle/index.js";
-import { getGlobals } from "../program.js";
+import { runBundleDiff, runBundlePack } from "../../commands/bundle/index";
+import { getGlobals } from "../program";
 
 export function registerBundleCommands(program: Command): void {
   const bundleCmd = program

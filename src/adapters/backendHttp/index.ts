@@ -1,5 +1,5 @@
-export { BackendHttpClient, createBackendHttpClient } from "./client.js";
-export { BackendHttpError } from "./errors.js";
+export { BackendHttpClient, createBackendHttpClient } from "./client";
+export { BackendHttpError } from "./errors";
 export {
   DEFAULT_BACKEND_ROUTES,
   type BackendAdapterKind,
@@ -10,4 +10,4 @@ export {
   type SessionStateResponse,
   type TransitionValidationPayload,
   type TransitionValidationResponse,
-} from "./types.js";
+} from "./types";

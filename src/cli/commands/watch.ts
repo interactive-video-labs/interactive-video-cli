@@ -1,7 +1,7 @@
 import type { Command } from "commander";
-import { runWatchDebuggerImport, runWatchRoom } from "../../commands/watch/index.js";
-import { getGlobals } from "../program.js";
-import { parsePositiveNumber } from "../parsers.js";
+import { runWatchDebuggerImport, runWatchRoom } from "../../commands/watch/index";
+import { getGlobals } from "../program";
+import { parsePositiveNumber } from "../parsers";
 
 export function registerWatchCommands(program: Command): void {
   const watchCmd = program

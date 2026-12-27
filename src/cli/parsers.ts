@@ -1,6 +1,6 @@
 import { InvalidArgumentError } from "commander";
-import type { BackendKind, WrapperKind } from "../config/ivlabsConfig.js";
-import type { PackageManager } from "../utils/packageManager.js";
+import type { BackendKind, WrapperKind } from "../config/ivlabsConfig";
+import type { PackageManager } from "../utils/packageManager";
 
 const VALID_WRAPPERS: readonly WrapperKind[] = ["react", "vue", "angular", "svelte"];
 const VALID_BACKENDS: readonly BackendKind[] = ["none", "fastapi", "flask"];

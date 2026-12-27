@@ -1,14 +1,14 @@
 import path from "node:path";
-import type { BackendKind, WrapperKind } from "../../config/ivlabsConfig.js";
-import { detectPackageManager, type PackageManager } from "../../utils/packageManager.js";
-import { createPrompter } from "../../utils/prompts.js";
-import type { PythonTool } from "../../utils/pythonInstaller.js";
+import type { BackendKind, WrapperKind } from "../../config/ivlabsConfig";
+import { detectPackageManager, type PackageManager } from "../../utils/packageManager";
+import { createPrompter } from "../../utils/prompts";
+import type { PythonTool } from "../../utils/pythonInstaller";
 import {
   BACKEND_CHOICES,
   PACKAGE_MANAGER_CHOICES,
   WRAPPER_CHOICES,
   type InitOptions,
-} from "./types.js";
+} from "./types";
 
 const PYTHON_TOOL_CHOICES = [
   { value: "uv", label: "uv", hint: "Fast Python resolver & installer" },

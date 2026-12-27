@@ -1,7 +1,7 @@
 import type { Command } from "commander";
-import { runGraphSimulate, runGraphValidate } from "../../commands/graph/index.js";
-import { getGlobals } from "../program.js";
-import { parsePositiveNumber } from "../parsers.js";
+import { runGraphSimulate, runGraphValidate } from "../../commands/graph/index";
+import { getGlobals } from "../program";
+import { parsePositiveNumber } from "../parsers";
 
 export function registerGraphCommands(program: Command): void {
   const graphCmd = program

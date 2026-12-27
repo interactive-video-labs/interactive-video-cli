@@ -5,7 +5,7 @@ export type {
   LessonBundle as IVLabsProjectBundle,
   TranslationDictionary,
   VideoSegment,
-} from "../../schema/lessonBundle.js";
+} from "../../schema/lessonBundle";
 
 export interface PackOptions {
   out?: string;

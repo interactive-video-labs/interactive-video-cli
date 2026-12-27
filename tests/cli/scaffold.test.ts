@@ -1,9 +1,9 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { createProgram } from "../../src/cli/program.js";
-import { registerScaffoldCommands } from "../../src/cli/commands/scaffold.js";
-import { runInit } from "../../src/commands/init.js";
-import { runLegacyCreate } from "../../src/commands/create.js";
-import { runMigrate } from "../../src/commands/migrate/index.js";
+import { createProgram } from "../../src/cli/program";
+import { registerScaffoldCommands } from "../../src/cli/commands/scaffold";
+import { runInit } from "../../src/commands/init";
+import { runLegacyCreate } from "../../src/commands/create";
+import { runMigrate } from "../../src/commands/migrate/index";
 
 vi.mock("../../src/commands/init.js", () => ({ runInit: vi.fn() }));
 vi.mock("../../src/commands/create.js", () => ({ runLegacyCreate: vi.fn() }));

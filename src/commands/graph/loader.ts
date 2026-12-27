@@ -1,6 +1,6 @@
 import { readFile } from "node:fs/promises";
 import path from "node:path";
-import type { ProjectBundle } from "./types.js";
+import type { ProjectBundle } from "./types";
 
 export async function loadBundle(
   bundlePath: string

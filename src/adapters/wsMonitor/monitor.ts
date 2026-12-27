@@ -1,13 +1,13 @@
-import { extractRoomSnapshot } from "./format.js";
-import { appendEnvelopeLog, resolveLogPath } from "./log.js";
+import { extractRoomSnapshot } from "./format";
+import { appendEnvelopeLog, resolveLogPath } from "./log";
 import type {
   LiveRoomSnapshot,
   LiveSyncEnvelope,
   WsMonitorConfig,
   WsMonitorHandle,
   WsMonitorStats,
-} from "./types.js";
-import { buildLiveSyncUrl } from "./url.js";
+} from "./types";
+import { buildLiveSyncUrl } from "./url";
 
 export function startWsMonitor(config: WsMonitorConfig): WsMonitorHandle {
   const WebSocketCtor =

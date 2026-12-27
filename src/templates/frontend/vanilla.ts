@@ -1,3 +1,4 @@
+import { DEMO_ASSETS } from "../../config/defaults";
 import type { FrameworkFileMap, FrontendContext } from "./types";
 
 function buildMain(ctx: FrontendContext): string {
@@ -54,7 +55,7 @@ function buildMain(ctx: FrontendContext): string {
     "    const decisionAdapter = new LocalStorageDecisionAdapter();",
     "    new IVLabsPlayer({",
     "      container: playerTarget,",
-    '      videoUrl: "https://interactive-video-labs.github.io/assets/main-lesson.mp4",',
+    `      videoUrl: "${DEMO_ASSETS.mainLessonUrl}",`,
     "      cues: SAMPLE_CUES,",
     "      decisionAdapter,",
     "    });",

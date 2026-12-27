@@ -1,4 +1,4 @@
-import type { BackendKind, DbKind } from "../../config/index";
+import type { BackendKind, DbKind, NullableFileMap } from "../../config/types";
 
 export interface DbTemplateInput {
   projectName: string;
@@ -14,4 +14,4 @@ export interface DbContext {
   databaseUrl: string;
 }
 
-export type DbFileMap = Record<string, string | null | undefined>;
+export type DbFileMap = NullableFileMap;

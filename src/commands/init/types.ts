@@ -1,11 +1,17 @@
-import type { BackendKind, WrapperKind } from "../../config/ivlabsConfig";
-import type { TemplateLang } from "../../templates/index";
-import type { PackageManager } from "../../utils/packageManager";
+import type {
+  BackendKind,
+  LangKind,
+  PackageManager,
+  TemplateContext,
+  WrapperKind,
+} from "../../config/index";
 import type { PythonTool } from "../../utils/pythonInstaller";
+
+export type { TemplateContext };
 
 export interface InitOptions {
   wrapper?: WrapperKind;
-  lang?: TemplateLang;
+  lang?: LangKind;
   backend?: BackendKind;
   profile?: string;
   backendUrl?: string;
@@ -22,22 +28,6 @@ export interface InitOptions {
   dryRunInstall?: boolean;
 }
 
-export interface TemplateContext {
-  projectName: string;
-  wrapper: WrapperKind;
-  lang?: TemplateLang;
-  pm?: PackageManager;
-  backend: BackendKind;
-  corePackage: string;
-  coreVersion: string;
-  pythonCoreVersion: string;
-  backendVersion: string;
-  wrapperPackage: string;
-  wrapperVersion: string;
-  profileName: string;
-  backendUrl: string;
-}
-
 export const WRAPPER_CHOICES = [
   { value: "react", label: "React", hint: "@interactive-video-labs/react" },
   { value: "vue", label: "Vue 3", hint: "@interactive-video-labs/vue" },
@@ -48,7 +38,7 @@ export const WRAPPER_CHOICES = [
 export const LANG_CHOICES = [
   { value: "ts", label: "TypeScript", hint: "Recommended — full type safety" },
   { value: "js", label: "JavaScript", hint: "Plain JS without tsconfig" },
-] as const satisfies ReadonlyArray<{ value: TemplateLang; label: string; hint: string }>;
+] as const satisfies ReadonlyArray<{ value: LangKind; label: string; hint: string }>;
 
 export { WRAPPER_PACKAGES } from "../../config/choices";
 

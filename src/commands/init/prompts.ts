@@ -1,6 +1,11 @@
 import path from "node:path";
-import type { BackendKind, WrapperKind } from "../../config/ivlabsConfig";
-import type { TemplateLang } from "../../templates/index";
+import {
+  DEFAULT_BACKEND_URL,
+  DEFAULT_PROFILE_NAME,
+  type BackendKind,
+  type LangKind,
+  type WrapperKind,
+} from "../../config/index";
 import { detectPackageManager, type PackageManager } from "../../utils/packageManager";
 import { createPrompter } from "../../utils/prompts";
 import type { PythonTool } from "../../utils/pythonInstaller";
@@ -21,7 +26,7 @@ const PYTHON_TOOL_CHOICES = [
 export interface InitAnswers {
   resolvedDir: string;
   wrapper: WrapperKind;
-  lang: TemplateLang;
+  lang: LangKind;
   backend: BackendKind;
   profileName: string;
   backendUrl: string | undefined;
@@ -54,7 +59,7 @@ export async function collectInitAnswers(
       opts.wrapper ??
       (await prompter.askChoice("Select frontend wrapper", WRAPPER_CHOICES, "react"));
 
-    const lang: TemplateLang =
+    const lang: LangKind =
       opts.lang ??
       (wrapper === "angular"
         ? "ts"
@@ -68,20 +73,20 @@ export async function collectInitAnswers(
     let backendUrl: string | undefined;
 
     if (backend === "none") {
-      profileName = opts.profile ?? "local";
+      profileName = opts.profile ?? DEFAULT_PROFILE_NAME;
       backendUrl = opts.backendUrl;
     } else {
       profileName =
         opts.profile ??
         (await prompter.askText("Backend profile name", {
-          defaultValue: "local",
+          defaultValue: DEFAULT_PROFILE_NAME,
           required: true,
         }));
 
       backendUrl =
         opts.backendUrl ??
         (await prompter.askText("Backend base URL", {
-          defaultValue: "http://localhost:8000",
+          defaultValue: DEFAULT_BACKEND_URL,
           required: true,
         }));
     }

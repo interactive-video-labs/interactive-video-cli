@@ -11,7 +11,7 @@ import {
   type PythonInstallResult,
   type PythonTool,
 } from "../../utils/pythonInstaller";
-import { pathExists } from "./templates";
+import { fileExists } from "../../utils/fs";
 import type { InitOptions } from "./types";
 
 export interface PythonManifestMatch {
@@ -23,7 +23,7 @@ export interface PythonManifestMatch {
 export async function findFrontendPackageJson(dest: string): Promise<string | null> {
   const candidates = [path.join(dest, "frontend", "package.json"), path.join(dest, "package.json")];
   for (const candidate of candidates) {
-    if (await pathExists(candidate)) {
+    if (await fileExists(candidate)) {
       return candidate;
     }
   }
@@ -43,7 +43,7 @@ export async function findPythonManifest(dest: string): Promise<PythonManifestMa
 
   for (const dir of searchDirs) {
     for (const candidate of candidates) {
-      if (await pathExists(path.join(dir, candidate.file))) {
+      if (await fileExists(path.join(dir, candidate.file))) {
         return { cwd: dir, ...candidate };
       }
     }

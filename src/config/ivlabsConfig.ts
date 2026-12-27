@@ -1,9 +1,25 @@
-import { access, readFile } from "node:fs/promises";
+import { readFile } from "node:fs/promises";
 import path from "node:path";
-import type { BackendAdapterKind, BackendSyncProfile, SyncRouteConfig } from "../commands/sync/index";
+import type {
+  BackendAdapterKind,
+  BackendRouteTemplates,
+} from "../adapters/backendHttp/types";
+import { fileExists } from "../utils/fs";
+import {
+  normalizeBackend,
+  normalizeWrapper,
+} from "./choices";
+import {
+  CONFIG_CANDIDATES,
+  DEFAULT_BACKEND_URL,
+  DEFAULT_CORE_PACKAGE,
+  DEFAULT_HTTP_TIMEOUT_MS,
+  DEFAULT_PROFILE_NAME,
+} from "./defaults";
+import type { BackendKind, WrapperKind } from "./types";
 
-export type WrapperKind = "vanilla" | "react" | "vue" | "angular" | "svelte";
-export type BackendKind = "none" | "fastapi" | "flask";
+export type { BackendKind, WrapperKind };
+type SyncRouteConfig = BackendRouteTemplates;
 
 export interface NamedBackendProfile {
   baseUrl: string;
@@ -41,55 +57,22 @@ export interface LoadedIvLabsConfig {
   warnings: string[];
 }
 
-const VALID_WRAPPERS: readonly WrapperKind[] = ["react", "vue", "angular", "svelte"];
-const VALID_BACKENDS: readonly BackendKind[] = ["none", "fastapi", "flask"];
 const VALID_ADAPTERS: readonly BackendAdapterKind[] = ["fastapi", "flask", "custom"];
 
 export const DEFAULT_IVLABS_CONFIG: IvLabsCliConfig = {
   $schema: "./ivlabs.schema.json",
   wrapper: "react",
   backend: "none",
-  corePackage: "@interactive-video-labs/core",
-  defaultProfile: "local",
+  corePackage: DEFAULT_CORE_PACKAGE,
+  defaultProfile: DEFAULT_PROFILE_NAME,
   profiles: {
-    local: {
-      baseUrl: "http://localhost:8000",
+    [DEFAULT_PROFILE_NAME]: {
+      baseUrl: DEFAULT_BACKEND_URL,
       adapter: "fastapi",
-      timeoutMs: 10_000,
+      timeoutMs: DEFAULT_HTTP_TIMEOUT_MS,
     },
   },
 };
-
-async function fileExists(targetPath: string): Promise<boolean> {
-  try {
-    await access(targetPath);
-    return true;
-  } catch {
-    return false;
-  }
-}
-
-function normalizeWrapper(value: unknown, warnings: string[]): WrapperKind {
-  if (typeof value === "string") {
-    const cleaned = value.toLowerCase().replace(/^@interactive-video-labs\//, "");
-    if ((VALID_WRAPPERS as readonly string[]).includes(cleaned)) {
-      return cleaned as WrapperKind;
-    }
-    warnings.push(`Unknown wrapper "${value}" in config; falling back to "react".`);
-  }
-  return "react";
-}
-
-function normalizeBackend(value: unknown, warnings: string[]): BackendKind {
-  if (typeof value === "string") {
-    const cleaned = value.toLowerCase().replace(/^interactive-video-labs-/, "");
-    if ((VALID_BACKENDS as readonly string[]).includes(cleaned)) {
-      return cleaned as BackendKind;
-    }
-    warnings.push(`Unknown backend "${value}" in config; falling back to "none".`);
-  }
-  return "none";
-}
 
 function normalizeAdapter(value: unknown): BackendAdapterKind {
   if (typeof value === "string" && (VALID_ADAPTERS as readonly string[]).includes(value)) {
@@ -106,13 +89,7 @@ export async function resolveConfigPath(
     return path.resolve(cwd, explicitPath);
   }
 
-  const candidates = [
-    "ivlabs.config.json",
-    "ivlabs-create.config.json",
-    ".ivlabsrc.json",
-  ];
-
-  for (const candidate of candidates) {
+  for (const candidate of CONFIG_CANDIDATES) {
     const fullPath = path.join(cwd, candidate);
     if (await fileExists(fullPath)) {
       return fullPath;
@@ -223,11 +200,11 @@ export function resolveBackendSyncProfile(
   loaded: LoadedIvLabsConfig,
   requestedProfile?: string,
   env: NodeJS.ProcessEnv = process.env
-): BackendSyncProfile {
-  const profileName = requestedProfile ?? loaded.config.defaultProfile ?? "local";
+): NamedBackendProfile & { name: string } {
+  const profileName = requestedProfile ?? loaded.config.defaultProfile ?? DEFAULT_PROFILE_NAME;
   const fromConfig = loaded.config.profiles?.[profileName];
 
-  const baseUrl = env.IVLABS_BACKEND_URL ?? fromConfig?.baseUrl ?? "http://localhost:8000";
+  const baseUrl = env.IVLABS_BACKEND_URL ?? fromConfig?.baseUrl ?? DEFAULT_BACKEND_URL;
   const adapter =
     (env.IVLABS_BACKEND_ADAPTER as BackendAdapterKind | undefined) ??
     fromConfig?.adapter ??

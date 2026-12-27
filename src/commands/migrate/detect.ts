@@ -1,10 +1,12 @@
-import { access, readFile } from "node:fs/promises";
+import { readFile } from "node:fs/promises";
 import path from "node:path";
+import {
+  CONFIG_CANDIDATES,
+  normalizeBackend as normalizeBackendShared,
+  normalizeWrapper as normalizeWrapperShared,
+} from "../../config/index";
+import { fileExists } from "../../utils/fs";
 import type { BackendType, MigratedIvLabsConfig, WrapperType } from "./types";
-import { fileExists } from "../../utils/fs"; 
-
-const VALID_WRAPPERS: readonly WrapperType[] = ["react", "vue", "angular", "svelte"];
-const VALID_BACKENDS: readonly BackendType[] = ["none", "fastapi", "flask"];
 
 export interface DetectedLegacyState {
   detectedSources: string[];
@@ -13,27 +15,12 @@ export interface DetectedLegacyState {
   legacyRoutes?: MigratedIvLabsConfig["routes"];
 }
 
-
 export function normalizeWrapper(value: unknown, warnings: string[]): WrapperType {
-  if (typeof value === "string") {
-    const lower = value.toLowerCase().replace(/^@interactive-video-labs\//, "");
-    if ((VALID_WRAPPERS as readonly string[]).includes(lower)) {
-      return lower as WrapperType;
-    }
-    warnings.push(`Unknown wrapper "${value}" in legacy config; defaulting to "react".`);
-  }
-  return "react";
+  return normalizeWrapperShared(value, warnings, "legacy config");
 }
 
 export function normalizeBackend(value: unknown, warnings: string[]): BackendType {
-  if (typeof value === "string") {
-    const lower = value.toLowerCase().replace(/^interactive-video-labs-/, "");
-    if ((VALID_BACKENDS as readonly string[]).includes(lower)) {
-      return lower as BackendType;
-    }
-    warnings.push(`Unknown backend "${value}" in legacy config; defaulting to "none".`);
-  }
-  return "none";
+  return normalizeBackendShared(value, warnings, "legacy config");
 }
 
 export async function detectLegacyState(
@@ -45,13 +32,7 @@ export async function detectLegacyState(
   let legacyBackend: unknown;
   let legacyRoutes: MigratedIvLabsConfig["routes"];
 
-  const legacyConfigCandidates = [
-    "ivlabs-create.config.json",
-    ".ivlabsrc.json",
-    "ivlabs.config.json",
-  ];
-
-  for (const candidate of legacyConfigCandidates) {
+  for (const candidate of CONFIG_CANDIDATES) {
     const fullPath = path.join(dest, candidate);
     if (await fileExists(fullPath)) {
       detectedSources.push(candidate);

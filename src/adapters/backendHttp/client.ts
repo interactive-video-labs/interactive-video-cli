@@ -1,3 +1,4 @@
+import { DEFAULT_HTTP_TIMEOUT_MS } from "../../config/defaults";
 import { BackendHttpError } from "./errors";
 import {
   DEFAULT_BACKEND_ROUTES,
@@ -24,7 +25,7 @@ export class BackendHttpClient {
     this.adapter = config.adapter ?? "fastapi";
     this.authToken = config.authToken;
     this.extraHeaders = config.headers ?? {};
-    this.timeoutMs = config.timeoutMs ?? 10_000;
+    this.timeoutMs = config.timeoutMs ?? DEFAULT_HTTP_TIMEOUT_MS;
     this.routes = {
       ...DEFAULT_BACKEND_ROUTES,
       ...config.routes,

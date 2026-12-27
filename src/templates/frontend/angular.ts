@@ -1,3 +1,4 @@
+import { DEMO_ASSETS } from "../../config/defaults";
 import type { FrameworkFileMap, FrontendContext } from "./types";
 
 function buildMain(): string {
@@ -53,7 +54,7 @@ function buildComponent(ctx: FrontendContext): string {
     "  `,",
     "})",
     "export class AppComponent {",
-    '  readonly videoUrl = "https://interactive-video-labs.github.io/assets/main-lesson.mp4";',
+    `  readonly videoUrl = "${DEMO_ASSETS.mainLessonUrl}";`,
     "  readonly decisionAdapter = new LocalStorageDecisionAdapter();",
     "",
     '  syncStatus: LiveSyncStatus = "disconnected";',

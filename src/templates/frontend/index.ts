@@ -1,4 +1,8 @@
-import { DEFAULT_IVLABS_CONFIG, WRAPPER_PACKAGES } from "../../config/index";
+import {
+  DEFAULT_BACKEND_URL,
+  DEFAULT_CORE_PACKAGE,
+  WRAPPER_PACKAGES,
+} from "../../config/index";
 import type { FileMap } from "../index";
 import { getAngularFiles } from "./angular";
 import { getIndexHtml } from "./html";
@@ -39,7 +43,7 @@ export function getFrontendFiles(input: FrontendTemplateInput): FileMap {
     projectName,
     lang = "ts",
     backend = "none",
-    corePackage = DEFAULT_IVLABS_CONFIG.corePackage,
+    corePackage = DEFAULT_CORE_PACKAGE,
     pm = "pnpm",
   } = input;
   const frontend: FrontendKind = input.frontend ?? input.wrapper ?? "vanilla";
@@ -48,7 +52,7 @@ export function getFrontendFiles(input: FrontendTemplateInput): FileMap {
   const wrapperPkg =
     frontend === "vanilla" ? undefined : WRAPPER_PACKAGES[frontend];
   const apiBaseUrl =
-    backend !== "none" ? input.backendUrl ?? "http://localhost:8000" : "";
+    backend !== "none" ? input.backendUrl ?? DEFAULT_BACKEND_URL : "";
 
   const ctx: FrontendContext = {
     projectName,

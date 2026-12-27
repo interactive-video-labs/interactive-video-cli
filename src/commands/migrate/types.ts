@@ -1,5 +1,8 @@
-export type WrapperType = "react" | "vue" | "angular" | "svelte";
-export type BackendType = "none" | "fastapi" | "flask";
+import type { BackendRouteTemplates } from "../../adapters/backendHttp/types";
+import type { BackendKind, WrapperKind } from "../../config/types";
+
+export type WrapperType = WrapperKind;
+export type BackendType = BackendKind;
 
 export interface MigrateOptions {
   dryRun?: boolean;
@@ -13,11 +16,7 @@ export interface MigratedIvLabsConfig {
   backend: BackendType;
   corePackage: string;
   migratedFrom: "ivlabs-create";
-  routes?: {
-    decisions?: string;
-    sessionState?: string;
-    validateTransition?: string;
-  };
+  routes?: Partial<BackendRouteTemplates>;
 }
 
 export interface MigrationReport {

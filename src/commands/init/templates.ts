@@ -1,11 +1,15 @@
-import { access, mkdir, writeFile } from "node:fs/promises";
+import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
-import { DEFAULT_DB_URLS } from "../../config/choices";
 import {
-  DEFAULT_IVLABS_CONFIG,
+  DEFAULT_DB_URLS,
+  buildDefaultTemplateContext,
   type BackendKind,
+  type DbKind,
+  type LangKind,
+  type PackageManager,
+  type TemplateContext,
   type WrapperKind,
-} from "../../config/ivlabsConfig";
+} from "../../config/index";
 import {
   getBackendFiles,
   getBaseFiles,
@@ -13,30 +17,23 @@ import {
   getFrontendFiles,
   type TemplateScaffoldContext,
 } from "../../templates/index";
+import { fileExists, toPosixRelative } from "../../utils/fs";
 import { writeBackendPyprojectToml } from "./backendToml";
 import { writeFrontendPackageJson } from "./frontendPkg";
 import { assertTargetDirReady, validateProjectName } from "./guard";
 import { buildFallbackBackendFile, buildFallbackWrapperFiles } from "./template-fallbacks";
-import { WRAPPER_PACKAGES, type TemplateContext } from "./types";
 import { writeFilesMap, writeFilesMapAsync } from "./writer";
 
-export async function pathExists(targetPath: string): Promise<boolean> {
-  try {
-    await access(targetPath);
-    return true;
-  } catch {
-    return false;
-  }
-}
+export { fileExists as pathExists };
 
 export interface ScaffoldOptions {
   projectName: string;
   frontend: WrapperKind;
   backend: BackendKind;
-  pm: "pnpm" | "npm" | "yarn";
-  lang?: "ts" | "js";
+  pm: PackageManager;
+  lang?: LangKind;
   force?: boolean;
-  db?: "none" | "sqlite" | "postgres";
+  db?: DbKind;
   databaseUrl?: string;
   profileName?: string;
   backendUrl?: string;
@@ -45,10 +42,6 @@ export interface ScaffoldOptions {
 export interface ScaffoldResult {
   targetDir: string;
   createdFiles: string[];
-}
-
-function toPosixRel(fromDir: string, fullPath: string): string {
-  return path.relative(fromDir, fullPath).split(path.sep).join("/");
 }
 
 export function scaffoldProject(targetDir: string, options: ScaffoldOptions): ScaffoldResult {
@@ -61,19 +54,15 @@ export function scaffoldProject(targetDir: string, options: ScaffoldOptions): Sc
     db === "none" ? "" : options.databaseUrl || DEFAULT_DB_URLS[db] || DEFAULT_DB_URLS.sqlite;
 
   const normalized: TemplateScaffoldContext = {
-    projectName,
-    wrapper: frontend,
-    backend,
-    corePackage: DEFAULT_IVLABS_CONFIG.corePackage,
-    coreVersion: "^0.1.0",
-    pythonCoreVersion: ">=0.3.2,<0.4.0",
-    backendVersion: backend === "flask" ? ">=0.1.3,<0.2.0" : ">=0.3.2,<0.4.0",
-    wrapperPackage: WRAPPER_PACKAGES[frontend],
-    wrapperVersion: "^0.1.0",
-    profileName: options.profileName ?? "local",
-    backendUrl: options.backendUrl ?? "http://localhost:8000",
-    lang,
-    pm,
+    ...buildDefaultTemplateContext({
+      projectName,
+      wrapper: frontend,
+      backend,
+      lang,
+      pm,
+      profileName: options.profileName,
+      backendUrl: options.backendUrl,
+    }),
     db,
     databaseUrl,
   };
@@ -85,7 +74,7 @@ export function scaffoldProject(targetDir: string, options: ScaffoldOptions): Sc
   writeFilesMap(frontendDestDir, getFrontendFiles(normalized), createdFiles);
   const frontendPkgPath = path.join(frontendDestDir, "package.json");
   writeFrontendPackageJson(frontendPkgPath, normalized, { frontend, lang, pm });
-  createdFiles.push(toPosixRel(resolvedTargetDir, frontendPkgPath));
+  createdFiles.push(toPosixRelative(resolvedTargetDir, frontendPkgPath));
 
   if (backend !== "none") {
     const backendDestDir = path.join(resolvedTargetDir, "backend");
@@ -93,7 +82,7 @@ export function scaffoldProject(targetDir: string, options: ScaffoldOptions): Sc
     writeFilesMap(backendDestDir, getDbFiles(normalized), createdFiles);
     const pyprojectPath = path.join(backendDestDir, "pyproject.toml");
     writeBackendPyprojectToml(pyprojectPath, normalized, { backend, db });
-    createdFiles.push(toPosixRel(resolvedTargetDir, pyprojectPath));
+    createdFiles.push(toPosixRelative(resolvedTargetDir, pyprojectPath));
   }
 
   return { targetDir: resolvedTargetDir, createdFiles };
@@ -148,7 +137,7 @@ export async function materializeBackend(dest: string, ctx: TemplateContext): Pr
       backend: ctx.backend,
       db: "sqlite",
     });
-    return [...writtenBackend, ...writtenDb, toPosixRel(dest, pyprojectPath)];
+    return [...writtenBackend, ...writtenDb, toPosixRelative(dest, pyprojectPath)];
   }
 
   const fallback = buildFallbackBackendFile(ctx);

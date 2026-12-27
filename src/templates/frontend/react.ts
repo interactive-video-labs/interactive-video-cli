@@ -1,3 +1,4 @@
+import { DEMO_ASSETS } from "../../config/defaults";
 import type { FrameworkFileMap, FrontendContext } from "./types";
 
 function buildMain(ctx: FrontendContext): string {
@@ -94,7 +95,7 @@ function buildApp(ctx: FrontendContext): string {
     "      </header>",
     "",
     "      <InteractiveVideo",
-    '        videoUrl="https://interactive-video-labs.github.io/assets/main-lesson.mp4"',
+    `        videoUrl="${DEMO_ASSETS.mainLessonUrl}"`,
     "        cues={SAMPLE_CUES}",
     "        decisionAdapter={decisionAdapter}",
     "        onAnalyticsEvent={handleAnalyticsEvent}",

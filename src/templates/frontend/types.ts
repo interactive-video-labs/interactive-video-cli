@@ -1,30 +1,35 @@
-import type { BackendKind, WrapperKind } from "../../config/index";
-import type { TemplateLang } from "../index";
+import type {
+  BackendKind,
+  LangKind,
+  NullableFileMap,
+  PackageManager,
+  WrapperKind,
+} from "../../config/types";
 
-export type FrontendKind = WrapperKind | "vanilla";
+export type FrontendKind = WrapperKind;
 
 export interface FrontendTemplateInput {
   projectName: string;
   frontend?: FrontendKind;
   wrapper?: WrapperKind;
-  lang?: TemplateLang;
+  lang?: LangKind;
   backend?: BackendKind;
   backendUrl?: string;
   corePackage?: string;
-  pm?: "pnpm" | "npm" | "yarn";
+  pm?: PackageManager;
 }
 
 export interface FrontendContext {
   projectName: string;
   frontend: FrontendKind;
-  lang: TemplateLang;
+  lang: LangKind;
   backend: BackendKind;
   isTs: boolean;
   ext: "ts" | "js";
   corePackage: string;
   wrapperPkg: string | undefined;
   apiBaseUrl: string;
-  pm: "pnpm" | "npm" | "yarn";
+  pm: PackageManager;
 }
 
 export interface ViteConfigOutput {
@@ -32,4 +37,4 @@ export interface ViteConfigOutput {
   content: string;
 }
 
-export type FrameworkFileMap = Record<string, string | null | undefined>;
+export type FrameworkFileMap = NullableFileMap;

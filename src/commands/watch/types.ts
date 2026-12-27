@@ -1,12 +1,7 @@
-export type LiveSyncEventType =
-  | "room:state"
-  | "playback:sync"
-  | "cue:triggered"
-  | "node:entered"
-  | "decision:submitted"
-  | "poll:tally"
-  | "analytics:updated"
-  | "presence:update";
+export type {
+  LiveSyncEnvelope,
+  LiveSyncEventType,
+} from "../../adapters/wsMonitor/types";
 
 export type PlayerLifecycleEventType =
   | "PLAYER_LOADED"
@@ -16,15 +11,6 @@ export type PlayerLifecycleEventType =
   | "CUE_TRIGGERED"
   | "INTERACTION_COMPLETED"
   | "ERROR";
-
-export interface LiveSyncEnvelope<TPayload = Record<string, unknown>> {
-  v?: number;
-  type: LiveSyncEventType | string;
-  roomId?: string;
-  clientId?: string;
-  timestamp?: number | string;
-  payload?: TPayload;
-}
 
 export interface WatchRoomOptions {
   url: string;

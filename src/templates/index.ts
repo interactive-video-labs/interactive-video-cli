@@ -1,27 +1,13 @@
-export type { TemplateContext } from "../commands/init/types";
+import type { DbKind, FileMap, LangKind, PackageManager, TemplateContext } from "../config/types";
 
-export type TemplateLang = "ts" | "js";
-export type { DbKind as TemplateDb } from "../config/choices";
+export type { DbKind as TemplateDb, FileMap, LangKind as TemplateLang, TemplateContext };
 
-export interface TemplateScaffoldContext {
-  projectName: string;
-  wrapper: import("../config/ivlabsConfig").WrapperKind;
-  backend: import("../config/ivlabsConfig").BackendKind;
-  corePackage: string;
-  coreVersion: string;
-  pythonCoreVersion: string;
-  backendVersion: string;
-  wrapperPackage: string;
-  wrapperVersion: string;
-  profileName: string;
-  backendUrl: string;
-  lang?: TemplateLang;
-  pm?: "pnpm" | "npm" | "yarn";
-  db?: import("../config/choices").DbKind;
+export interface TemplateScaffoldContext extends TemplateContext {
+  lang?: LangKind;
+  pm?: PackageManager;
+  db?: DbKind;
   databaseUrl?: string;
 }
-
-export type FileMap = Record<string, string>;
 
 export { getBaseFiles, type BaseTemplateOptions } from "./base/index";
 export {

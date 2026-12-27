@@ -1,6 +1,6 @@
 import { access } from "node:fs/promises";
 import path from "node:path";
-import { spawn } from "node:child_process";
+import { spawnOnce } from "./spawn";
 
 export type PythonTool = "uv" | "pip" | "poetry";
 
@@ -20,48 +20,6 @@ export interface PythonInstallResult {
   args: string[];
   exitCode: number;
   dryRun: boolean;
-}
-
-function quoteWinArg(arg: string): string {
-  if (arg.length === 0) return '""';
-  if (/[\s"&()^<>|]/.test(arg)) {
-    const escaped = arg.replace(/\\/g, "\\\\").replace(/"/g, '\\"');
-    return `"${escaped}"`;
-  }
-  return arg;
-}
-
-function spawnOnce(
-  command: string,
-  args: string[],
-  cwd: string,
-  isWin: boolean,
-  env?: NodeJS.ProcessEnv
-): Promise<{ code: number | null; error?: NodeJS.ErrnoException }> {
-  return new Promise((resolve) => {
-    const child = isWin
-      ? spawn([quoteWinArg(command), ...args.map(quoteWinArg)].join(" "), {
-          cwd,
-          stdio: "inherit",
-          windowsHide: true,
-          shell: true,
-          env,
-        })
-      : spawn(command, args, {
-          cwd,
-          stdio: "inherit",
-          windowsHide: true,
-          env,
-        });
-
-    child.once("error", (err: NodeJS.ErrnoException) => {
-      resolve({ code: null, error: err });
-    });
-
-    child.once("close", (code) => {
-      resolve({ code });
-    });
-  });
 }
 
 export function buildPythonInstallArgs(
@@ -156,12 +114,10 @@ export async function runPythonInstall(
         );
       }
 
-      const createVenv = await spawnOnce(
-        "python",
-        ["-m", "venv", venvDir],
-        opts.cwd,
-        isWin
-      );
+      const createVenv = await spawnOnce("python", ["-m", "venv", venvDir], {
+        cwd: opts.cwd,
+        isWin,
+      });
       if (createVenv.error) {
         throw createVenv.error;
       }
@@ -171,7 +127,11 @@ export async function runPythonInstall(
     }
   }
 
-  const outcome = await spawnOnce(executable, args, opts.cwd, isWin, installEnv);
+  const outcome = await spawnOnce(executable, args, {
+    cwd: opts.cwd,
+    isWin,
+    env: installEnv,
+  });
 
   if (outcome.error) {
     throw outcome.error;

@@ -1,9 +1,14 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
-import type { TemplateContext } from "./types.js";
+import {
+  buildDefaultTemplateContext,
+  type LangKind,
+  type PackageManager,
+  type TemplateContext,
+} from "../../config/index";
 
-export type FrontendLang = "ts" | "js";
-export type PackageManager = "pnpm" | "npm" | "yarn";
+export type FrontendLang = LangKind;
+export type { PackageManager };
 
 export interface FrontendPkgOptions {
   projectName?: string;
@@ -119,21 +124,15 @@ export function writeFrontendPackageJson(
   const isContext = "wrapper" in ctxOrOptions && "wrapperPackage" in ctxOrOptions;
   const ctx: TemplateContext = isContext
     ? (ctxOrOptions as TemplateContext)
-    : {
+    : buildDefaultTemplateContext({
         projectName: ctxOrOptions.projectName ?? "ivlabs-app",
         wrapper: ctxOrOptions.frontend ?? "react",
         backend: "none",
-        corePackage: ctxOrOptions.corePackage ?? "@interactive-video-labs/core",
-        coreVersion: ctxOrOptions.coreVersion ?? "^0.3.0",
-        pythonCoreVersion: ">=0.3.2,<0.4.0",
-        backendVersion: ">=0.3.2,<0.4.0",
-        wrapperPackage:
-          ctxOrOptions.wrapperPackage ??
-          `@interactive-video-labs/${ctxOrOptions.frontend ?? "react"}`,
-        wrapperVersion: ctxOrOptions.wrapperVersion ?? "^0.1.0",
-        profileName: "local",
-        backendUrl: "http://localhost:8000",
-      };
+        corePackage: ctxOrOptions.corePackage,
+        coreVersion: ctxOrOptions.coreVersion,
+        wrapperPackage: ctxOrOptions.wrapperPackage,
+        wrapperVersion: ctxOrOptions.wrapperVersion,
+      });
 
   const mergedOptions: FrontendPkgOptions = isContext
     ? { ...maybeOptions, ...ctxOrOptions }

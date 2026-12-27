@@ -1,3 +1,4 @@
+import { DEMO_ASSETS } from "../../config/defaults";
 import type { FrameworkFileMap, FrontendContext } from "./types";
 
 function buildMain(): string {
@@ -57,7 +58,7 @@ function buildApp(ctx: FrontendContext): string {
     `const projectName = "${ctx.projectName}";`,
     ...(ctx.apiBaseUrl ? [`const apiBaseUrl = "${ctx.apiBaseUrl}";`] : []),
     "",
-    'const videoUrl = ref("https://interactive-video-labs.github.io/assets/main-lesson.mp4");',
+    `const videoUrl = ref("${DEMO_ASSETS.mainLessonUrl}");`,
     syncStatusRef,
     lastEventRef,
     "const decisionAdapter = new LocalStorageDecisionAdapter();",

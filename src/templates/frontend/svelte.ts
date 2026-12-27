@@ -1,3 +1,4 @@
+import { DEMO_ASSETS } from "../../config/defaults";
 import type { FrameworkFileMap, FrontendContext } from "./types";
 
 function buildMain(ctx: FrontendContext): string {
@@ -63,11 +64,11 @@ function buildApp(ctx: FrontendContext): string {
     "          options: [",
     "            {",
     '              level: "Overview",',
-    '              video: "https://interactive-video-labs.github.io/assets/main-lesson.mp4",',
+    `              video: "${DEMO_ASSETS.mainLessonUrl}",`,
     "            },",
     "            {",
     '              level: "Deep Dive",',
-    '              video: "https://interactive-video-labs.github.io/assets/sample-interaction-2.mp4",',
+    `              video: "${DEMO_ASSETS.secondaryInteractionUrl}",`,
     "            },",
     "          ],",
     "        },",
@@ -76,7 +77,7 @@ function buildApp(ctx: FrontendContext): string {
     "  ];",
     "",
     optionsDecl,
-    '    videoUrl: "https://interactive-video-labs.github.io/assets/main-lesson.mp4",',
+    `    videoUrl: "${DEMO_ASSETS.mainLessonUrl}",`,
     "    autoplay: false,",
     '    locale: "en",',
     "    cues,",

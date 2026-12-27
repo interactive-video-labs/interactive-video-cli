@@ -1,8 +1,17 @@
-import type { BackendKind, WrapperKind } from "../../config/ivlabsConfig.js";
-import type { PackageManager } from "../../utils/packageManager.js";
-import type { InitOptions as CliInitOptions } from "./types.js";
+import {
+  DEFAULT_BACKEND_URL,
+  DEFAULT_PROFILE_NAME,
+  normalizeBackend,
+  normalizePackageManager,
+  normalizeWrapper,
+  type BackendKind,
+  type LangKind,
+  type PackageManager,
+  type WrapperKind,
+} from "../../config/index";
+import type { InitOptions as CliInitOptions } from "./types";
 
-export type ReadmeLang = "ts" | "js";
+export type ReadmeLang = LangKind;
 
 /**
  * Shape of options from the archived `ivlabs-create` scaffolder.
@@ -33,52 +42,6 @@ export interface ReadmeFileOptions {
   hasSchema: boolean;
 }
 
-const VALID_WRAPPERS: readonly WrapperKind[] = [
-  "react",
-  "vue",
-  "angular",
-  "svelte",
-];
-
-const VALID_BACKENDS: readonly BackendKind[] = [
-  "none",
-  "fastapi",
-  "flask",
-];
-
-const VALID_PMS: readonly PackageManager[] = ["pnpm", "npm", "yarn"];
-
-function normalizeWrapper(value: unknown): WrapperKind {
-  if (typeof value === "string") {
-    const normalized = value
-      .toLowerCase()
-      .replace(/^@interactive-video-labs\//, "");
-    if ((VALID_WRAPPERS as readonly string[]).includes(normalized)) {
-      return normalized as WrapperKind;
-    }
-  }
-  return "react";
-}
-
-function normalizeBackend(value: unknown): BackendKind {
-  if (typeof value === "string") {
-    const normalized = value
-      .toLowerCase()
-      .replace(/^interactive-video-labs-/, "");
-    if ((VALID_BACKENDS as readonly string[]).includes(normalized)) {
-      return normalized as BackendKind;
-    }
-  }
-  return "none";
-}
-
-function normalizePm(value: unknown): PackageManager {
-  if (typeof value === "string" && (VALID_PMS as readonly string[]).includes(value)) {
-    return value as PackageManager;
-  }
-  return "pnpm";
-}
-
 function normalizeLang(value: unknown): ReadmeLang {
   return value === "js" ? "js" : "ts";
 }
@@ -96,7 +59,7 @@ export function legacyInitOptionsToReadmeOptions(
 ): ReadmeFileOptions {
   const wrapper = normalizeWrapper(overrides.wrapper ?? legacy.frontend);
   const backend = normalizeBackend(overrides.backend ?? legacy.backend);
-  const pm = normalizePm(overrides.pm ?? legacy.pm);
+  const pm = normalizePackageManager(overrides.pm ?? legacy.pm);
   const lang = normalizeLang(legacy.lang);
 
   return {
@@ -105,9 +68,9 @@ export function legacyInitOptionsToReadmeOptions(
     lang,
     backend,
     pm,
-    profileName: overrides.profile ?? legacy.profile ?? "local",
+    profileName: overrides.profile ?? legacy.profile ?? DEFAULT_PROFILE_NAME,
     backendUrl:
-      overrides.backendUrl ?? legacy.backendUrl ?? "http://localhost:8000",
+      overrides.backendUrl ?? legacy.backendUrl ?? DEFAULT_BACKEND_URL,
     wrapperDir: overrides.wrapperDir ?? "frontend",
     backendDir: overrides.backendDir ?? "server",
     hasStarterBundle:
@@ -182,8 +145,8 @@ export function getReadmeFile(options: ReadmeFileOptions): string {
     "",
     "```bash",
     "ivlabs doctor",
-    "ivlabs bundle validate bundle.json",
-    `ivlabs sync status --profile ${profileName}`,
+    "ivlabs graph validate bundle.json",
+    `ivlabs sync check --profile ${profileName}`,
     "```",
     "",
     "## Generated Artifacts",

@@ -1,4 +1,4 @@
-import type { BackendKind } from "../../config/index";
+import type { BackendKind, NullableFileMap } from "../../config/types";
 
 export interface BackendTemplateInput {
   projectName: string;
@@ -12,4 +12,4 @@ export interface BackendContext {
   backendUrl: string;
 }
 
-export type BackendFileMap = Record<string, string | null | undefined>;
+export type BackendFileMap = NullableFileMap;

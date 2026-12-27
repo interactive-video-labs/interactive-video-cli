@@ -1,3 +1,4 @@
+import { DEFAULT_BACKEND_URL } from "../../config/defaults";
 import type { FileMap } from "../index";
 import { getFastApiFiles } from "./fastapi";
 import { getFlaskFiles } from "./flask";
@@ -16,7 +17,7 @@ function getAdapterFiles(ctx: BackendContext): BackendFileMap {
 }
 
 export function getBackendFiles(input: BackendTemplateInput): FileMap {
-  const { projectName, backend = "none", backendUrl = "http://localhost:8000" } = input;
+  const { projectName, backend = "none", backendUrl = DEFAULT_BACKEND_URL } = input;
   if (backend === "none") {
     return {};
   }

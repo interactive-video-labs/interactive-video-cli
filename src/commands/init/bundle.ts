@@ -1,14 +1,15 @@
+import { DEFAULT_BUNDLE_VERSION, DEMO_ASSETS } from "../../config/defaults";
 import type { LessonBundle } from "../../schema/lessonBundle";
 
 export function createStarterBundle(): LessonBundle {
   return {
-    version: "0.1.0",
+    version: DEFAULT_BUNDLE_VERSION,
     entrySegmentId: "intro",
     segments: [
       {
         id: "intro",
         title: "Introduction",
-        videoUrl: "https://example.com/intro.mp4",
+        videoUrl: DEMO_ASSETS.starterIntroUrl,
         duration: 60,
         isEntry: true,
         nextSegmentId: "outro",
@@ -16,7 +17,7 @@ export function createStarterBundle(): LessonBundle {
       {
         id: "outro",
         title: "Summary",
-        videoUrl: "https://example.com/outro.mp4",
+        videoUrl: DEMO_ASSETS.starterOutroUrl,
         duration: 30,
       },
     ],

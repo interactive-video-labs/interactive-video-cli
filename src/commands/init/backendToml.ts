@@ -1,8 +1,12 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
-import type { TemplateContext } from "./types.js";
+import {
+  buildDefaultTemplateContext,
+  type DbKind,
+  type TemplateContext,
+} from "../../config/index";
 
-export type BackendDbKind = "none" | "sqlite" | "postgres";
+export type BackendDbKind = DbKind;
 
 export interface BackendTomlOptions {
   projectName?: string;
@@ -94,19 +98,12 @@ export function writeBackendPyprojectToml(
   const isContext = "backend" in ctxOrOptions && "pythonCoreVersion" in ctxOrOptions;
   const ctx: TemplateContext = isContext
     ? (ctxOrOptions as TemplateContext)
-    : {
+    : buildDefaultTemplateContext({
         projectName: ctxOrOptions.projectName ?? "ivlabs-backend",
-        wrapper: "react",
         backend: ctxOrOptions.backend ?? "fastapi",
-        corePackage: "@interactive-video-labs/core",
-        coreVersion: "^0.1.0",
-        pythonCoreVersion: ctxOrOptions.pythonCoreVersion ?? ">=0.3.2,<0.4.0",
-        backendVersion: ctxOrOptions.backendVersion ?? ">=0.3.2,<0.4.0",
-        wrapperPackage: "@interactive-video-labs/react",
-        wrapperVersion: "^0.1.0",
-        profileName: "local",
-        backendUrl: "http://localhost:8000",
-      };
+        pythonCoreVersion: ctxOrOptions.pythonCoreVersion,
+        backendVersion: ctxOrOptions.backendVersion,
+      });
 
   const mergedOptions: BackendTomlOptions = isContext
     ? {

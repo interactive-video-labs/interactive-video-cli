@@ -1,8 +1,10 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
+import type { FileMap } from "../../config/types";
+import { toPosixRelative } from "../../utils/fs";
 
-export type FileMap = Record<string, string>;
+export type { FileMap };
 
 export interface WriteFilesOptions {
   /** Base directory used to compute relative paths pushed into `createdFiles`. Defaults to `process.cwd()`. */
@@ -11,10 +13,6 @@ export interface WriteFilesOptions {
   overwrite?: boolean;
   /** Return paths without touching disk. Defaults to `false`. */
   dryRun?: boolean;
-}
-
-function toPosixRelative(fromDir: string, fullPath: string): string {
-  return path.relative(fromDir, fullPath).split(path.sep).join("/");
 }
 
 /**

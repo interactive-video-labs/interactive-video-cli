@@ -1,10 +1,28 @@
 import { InvalidArgumentError } from "commander";
-import type { BackendKind, WrapperKind } from "../config/ivlabsConfig";
-import type { PackageManager } from "../utils/packageManager";
+import {
+  VALID_BACKENDS,
+  VALID_PACKAGE_MANAGERS,
+  VALID_WRAPPERS,
+  type BackendKind,
+  type LangKind,
+  type PackageManager,
+  type WrapperKind,
+} from "../config/index";
 
-const VALID_WRAPPERS: readonly WrapperKind[] = ["react", "vue", "angular", "svelte"];
-const VALID_BACKENDS: readonly BackendKind[] = ["none", "fastapi", "flask"];
-const VALID_PACKAGE_MANAGERS = new Set<PackageManager>(["npm", "pnpm", "yarn"]);
+const PACKAGE_MANAGER_SET = new Set<PackageManager>(VALID_PACKAGE_MANAGERS);
+
+export function parseLanguage(value: string): LangKind {
+  const normalized = value.trim().toLowerCase();
+  if (normalized === "ts" || normalized === "typescript") {
+    return "ts";
+  }
+  if (normalized === "js" || normalized === "javascript") {
+    return "js";
+  }
+  throw new InvalidArgumentError(
+    `Unsupported language "${value}". Expected one of: ts, js.`
+  );
+}
 
 export function parseWrapper(value: string): WrapperKind {
   const normalized = value.toLowerCase().replace(/^@interactive-video-labs\//, "");
@@ -24,9 +42,9 @@ export function parseBackend(value: string): BackendKind {
 
 export function parsePackageManager(value: string): PackageManager {
   const normalized = value.trim().toLowerCase();
-  if (!VALID_PACKAGE_MANAGERS.has(normalized as PackageManager)) {
+  if (!PACKAGE_MANAGER_SET.has(normalized as PackageManager)) {
     throw new InvalidArgumentError(
-      `Unsupported package manager "${value}". Expected one of: npm, pnpm, yarn.`
+      `Unsupported package manager "${value}". Expected one of: ${VALID_PACKAGE_MANAGERS.join(", ")}.`
     );
   }
   return normalized as PackageManager;

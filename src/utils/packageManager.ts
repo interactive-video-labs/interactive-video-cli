@@ -1,8 +1,10 @@
 import { access } from "node:fs/promises";
 import path from "node:path";
-import { spawn } from "node:child_process";
+import { VALID_PACKAGE_MANAGERS } from "../config/choices";
+import type { PackageManager } from "../config/types";
+import { spawnOnce } from "./spawn";
 
-export type PackageManager = "npm" | "pnpm" | "yarn";
+export type { PackageManager };
 
 export interface InstallOptions {
   cwd: string;
@@ -26,7 +28,7 @@ export interface InstallResult {
   dryRun: boolean;
 }
 
-const VALID_PACKAGE_MANAGERS = new Set<PackageManager>(["npm", "pnpm", "yarn"]);
+const PACKAGE_MANAGER_SET = new Set<PackageManager>(VALID_PACKAGE_MANAGERS);
 
 const LOCKFILES: Array<{ file: string; pm: PackageManager }> = [
   { file: "pnpm-lock.yaml", pm: "pnpm" },
@@ -36,7 +38,7 @@ const LOCKFILES: Array<{ file: string; pm: PackageManager }> = [
 
 export function parsePackageManager(value: string): PackageManager {
   const normalized = value.trim().toLowerCase();
-  if (!VALID_PACKAGE_MANAGERS.has(normalized as PackageManager)) {
+  if (!PACKAGE_MANAGER_SET.has(normalized as PackageManager)) {
     throw new Error(
       `Unsupported package manager "${value}". Expected one of: npm, pnpm, yarn.`
     );
@@ -71,58 +73,6 @@ export function buildInstallArgs(pm: PackageManager, packages: string[] = []): s
   }
 }
 
-function quoteWinArg(arg: string): string {
-  if (arg.length === 0) return '""';
-  if (/[\s"&()^<>|]/.test(arg)) {
-    const escaped = arg.replace(/\\/g, "\\\\").replace(/"/g, '\\"');
-    return `"${escaped}"`;
-  }
-  return arg;
-}
-
-function spawnOnce(
-  command: string,
-  args: string[],
-  cwd: string,
-  isWin: boolean,
-  captureOutput = false
-): Promise<{ code: number | null; error?: NodeJS.ErrnoException; output: string }> {
-  return new Promise((resolve) => {
-    const child = isWin
-      ? spawn([quoteWinArg(command), ...args.map(quoteWinArg)].join(" "), {
-          cwd,
-          stdio: captureOutput ? ["ignore", "pipe", "pipe"] : "inherit",
-          windowsHide: true,
-          shell: true,
-        })
-      : spawn(command, args, {
-          cwd,
-          stdio: captureOutput ? ["ignore", "pipe", "pipe"] : "inherit",
-          windowsHide: true,
-        });
-
-    let output = "";
-    if (captureOutput) {
-      child.stdout?.on("data", (chunk: Buffer) => {
-        output += chunk.toString();
-        process.stdout.write(chunk);
-      });
-      child.stderr?.on("data", (chunk: Buffer) => {
-        output += chunk.toString();
-        process.stderr.write(chunk);
-      });
-    }
-
-    child.once("error", (err: NodeJS.ErrnoException) => {
-      resolve({ code: null, error: err, output });
-    });
-
-    child.once("close", (code) => {
-      resolve({ code, output });
-    });
-  });
-}
-
 async function execPmCommand(
   pm: PackageManager,
   args: string[],
@@ -132,9 +82,9 @@ async function execPmCommand(
   const isWin = process.platform === "win32";
   const primaryCommand = isWin ? `${pm}.cmd` : pm;
 
-  let outcome = await spawnOnce(primaryCommand, args, cwd, isWin, captureOutput);
+  let outcome = await spawnOnce(primaryCommand, args, { cwd, isWin, captureOutput });
   if (outcome.error?.code === "ENOENT" && primaryCommand !== pm) {
-    outcome = await spawnOnce(pm, args, cwd, isWin, captureOutput);
+    outcome = await spawnOnce(pm, args, { cwd, isWin, captureOutput });
   }
 
   if (outcome.error) {

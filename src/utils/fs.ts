@@ -1,4 +1,5 @@
 import { access, readFile } from "node:fs/promises";
+import path from "node:path";
 
 export async function fileExists(targetPath: string): Promise<boolean> {
   try {
@@ -26,4 +27,8 @@ export async function readJsonSafe(
 export function parseMajorVersion(versionText: string): number | null {
   const match = versionText.trim().match(/^v?(\d+)/);
   return match ? Number(match[1]) : null;
+}
+
+export function toPosixRelative(fromDir: string, fullPath: string): string {
+  return path.relative(fromDir, fullPath).split(path.sep).join("/");
 }

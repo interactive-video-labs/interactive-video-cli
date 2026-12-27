@@ -1,0 +1,60 @@
+import type { BackendContext, BackendFileMap } from "./types";
+
+function buildFlaskApp(ctx: BackendContext): string {
+  return [
+    "import os",
+    "from flask import Flask, jsonify, request",
+    "",
+    `PROJECT_NAME = "${ctx.projectName}"`,
+    `API_BASE_URL = "${ctx.backendUrl}"`,
+    "",
+    "def create_app() -> Flask:",
+    "    app = Flask(PROJECT_NAME)",
+    "",
+    '    @app.get("/health")',
+    "    def health():",
+    "        return jsonify({",
+    '            "status": "ok",',
+    '            "project": PROJECT_NAME,',
+    '            "adapter": "flask",',
+    '            "apiBaseUrl": os.getenv("IVLABS_API_BASE_URL", API_BASE_URL),',
+    "        })",
+    "",
+    '    @app.post("/api/v1/transitions/validate")',
+    "    def validate_transition():",
+    "        payload = request.get_json(silent=True) or {}",
+    '        choice_id = payload.get("choice_id")',
+    '        allowed = payload.get("allowed_choices") or ([choice_id] if choice_id else [])',
+    "        valid = bool(choice_id and choice_id in allowed)",
+    "        return jsonify({",
+    '            "valid": valid,',
+    '            "normalized_target_segment_id": choice_id if valid else None,',
+    "        })",
+    "",
+    '    @app.post("/api/v1/decisions")',
+    "    def record_decision():",
+    "        payload = request.get_json(silent=True) or {}",
+    "        return jsonify({",
+    '            "status": "recorded",',
+    '            "cueId": payload.get("cueId"),',
+    '            "sessionId": payload.get("sessionId"),',
+    "        })",
+    "",
+    '    @app.get("/api/v1/sessions/<session_id>")',
+    "    def get_session_state(session_id: str):",
+    '        return jsonify({"sessionId": session_id, "decisions": []})',
+    "",
+    '    @app.get("/api/v1/projects/<project_id>")',
+    "    def get_project_bundle(project_id: str):",
+    '        return jsonify({"projectId": project_id, "bundle": None})',
+    "",
+    "    return app",
+    "",
+  ].join("\n");
+}
+
+export function getFlaskFiles(ctx: BackendContext): BackendFileMap {
+  return {
+    "app/__init__.py": buildFlaskApp(ctx),
+  };
+}

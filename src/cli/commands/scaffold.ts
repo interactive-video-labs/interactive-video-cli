@@ -4,13 +4,19 @@ import { runInit } from "../../commands/init";
 import { runMigrate } from "../../commands/migrate/index";
 import { parsePythonTool } from "../../utils/pythonInstaller";
 import { getGlobals } from "../program";
-import { parseBackend, parsePackageManager, parseWrapper } from "../parsers";
+import {
+  parseBackend,
+  parseLanguage,
+  parsePackageManager,
+  parseWrapper,
+} from "../parsers";
 
 export function registerScaffoldCommands(program: Command): void {
   program
     .command("init [dir]")
     .description("Initialize an Interactive Video Labs project")
     .option("-w, --wrapper <wrapper>", "Frontend wrapper (react | vue | angular | svelte)")
+    .option("-l, --lang <lang>", "Frontend language (ts | js)", parseLanguage)
     .option("-b, --backend <backend>", "Backend adapter (none | fastapi | flask)")
     .option("--backend-url <url>", "Backend base URL")
     .option("--starter-bundle", "Create starter lesson bundle (bundle.json)")
@@ -28,6 +34,7 @@ export function registerScaffoldCommands(program: Command): void {
       const globals = program.optsWithGlobals<{ profile?: string; json?: boolean }>();
       await runInit(dir, {
         wrapper: opts.wrapper,
+        lang: opts.lang,
         backend: opts.backend,
         profile: globals.profile,
         backendUrl: opts.backendUrl,

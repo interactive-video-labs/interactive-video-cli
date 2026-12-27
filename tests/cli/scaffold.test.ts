@@ -37,6 +37,7 @@ describe("cli/commands/scaffold", () => {
 
     expect(runInit).toHaveBeenCalledWith("./app", {
       wrapper: "vue",
+      lang: undefined,
       backend: "fastapi",
       profile: "prod",
       backendUrl: undefined,
@@ -52,6 +53,32 @@ describe("cli/commands/scaffold", () => {
       interactive: true,
       json: true,
     });
+  });
+
+  it("parses and forwards --lang to runInit", async () => {
+    const program = createProgram();
+    registerScaffoldCommands(program);
+
+    await program.parseAsync([
+      "node",
+      "ivlabs",
+      "init",
+      "./js-app",
+      "-w",
+      "react",
+      "-l",
+      "javascript",
+      "-y",
+    ]);
+
+    expect(runInit).toHaveBeenCalledWith(
+      "./js-app",
+      expect.objectContaining({
+        wrapper: "react",
+        lang: "js",
+        yes: true,
+      })
+    );
   });
 
   it("calls runLegacyCreate with defaults and global json flag (documents dropped install/pm)", async () => {

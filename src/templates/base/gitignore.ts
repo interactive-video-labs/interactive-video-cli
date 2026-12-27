@@ -1,0 +1,27 @@
+export function getRootGitignore(): string {
+  return [
+    "# Dependencies",
+    "node_modules/",
+    ".pnp.*",
+    "",
+    "# Build outputs",
+    "dist/",
+    "build/",
+    ".svelte-kit/",
+    ".angular/",
+    "",
+    "# Python / backend",
+    ".venv/",
+    "venv/",
+    "__pycache__/",
+    "*.py[cod]",
+    "*.sqlite3",
+    "*.db",
+    "",
+    "# Environment & local state",
+    ".env",
+    ".env.local",
+    ".ivlabs/",
+    "",
+  ].join("\n");
+}

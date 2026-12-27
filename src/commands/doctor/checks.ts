@@ -1,33 +1,41 @@
 import { execFile } from "node:child_process";
 import path from "node:path";
 import { promisify } from "node:util";
+import { DEFAULT_BACKEND_ROUTES } from "../../adapters/backendHttp/types";
+import {
+  DEFAULT_CHECK_TIMEOUT_MS,
+  DEFAULT_CORE_PACKAGE,
+  NODE_MIN_MAJOR,
+  WRAPPER_PACKAGES,
+} from "../../config/index";
 import { fileExists, parseMajorVersion, readJsonSafe } from "../../utils/fs";
 import type { DoctorCheckResult } from "./types";
-
 
 const execFileAsync = promisify(execFile);
 
 export async function checkNodeRuntime(): Promise<DoctorCheckResult> {
   const major = parseMajorVersion(process.version);
-  if (major !== null && major >= 20) {
+  if (major !== null && major >= NODE_MIN_MAJOR) {
     return {
       id: "node-runtime",
       label: "Node.js runtime",
       status: "pass",
-      message: `Node ${process.version} meets >=20 requirement.`,
+      message: `Node ${process.version} meets >=${NODE_MIN_MAJOR} requirement.`,
     };
   }
   return {
     id: "node-runtime",
     label: "Node.js runtime",
     status: "fail",
-    message: `Node ${process.version} is below the recommended >=20 baseline.`,
+    message: `Node ${process.version} is below the recommended >=${NODE_MIN_MAJOR} baseline.`,
   };
 }
 
 export async function checkPnpm(): Promise<DoctorCheckResult> {
   try {
-    const { stdout } = await execFileAsync("pnpm", ["--version"], { timeout: 5_000 });
+    const { stdout } = await execFileAsync("pnpm", ["--version"], {
+      timeout: DEFAULT_CHECK_TIMEOUT_MS,
+    });
     return {
       id: "pnpm-cli",
       label: "pnpm availability",
@@ -90,28 +98,25 @@ export async function checkConfigAndPackages(
     ...((pkg.dependencies as Record<string, string> | undefined) ?? {}),
   };
 
-  const wrapperPackages = [
-    "@interactive-video-labs/react",
-    "@interactive-video-labs/vue",
-    "@interactive-video-labs/angular",
-    "@interactive-video-labs/svelte",
-  ];
+  const wrapperPackages = Object.values(WRAPPER_PACKAGES).filter(
+    (name) => name !== DEFAULT_CORE_PACKAGE
+  );
   const presentWrappers = wrapperPackages.filter((name) => name in deps);
-  const hasCore = "@interactive-video-labs/core" in deps;
+  const hasCore = DEFAULT_CORE_PACKAGE in deps;
 
   if (presentWrappers.length > 0 && !hasCore) {
     results.push({
       id: "core-wrapper-parity",
       label: "Core & wrapper parity",
       status: "fail",
-      message: `Wrapper package(s) [${presentWrappers.join(", ")}] present without @interactive-video-labs/core.`,
+      message: `Wrapper package(s) [${presentWrappers.join(", ")}] present without ${DEFAULT_CORE_PACKAGE}.`,
     });
   } else if (hasCore) {
     results.push({
       id: "core-wrapper-parity",
       label: "Core & wrapper parity",
       status: "pass",
-      message: `Found @interactive-video-labs/core (${deps["@interactive-video-labs/core"]})${
+      message: `Found ${DEFAULT_CORE_PACKAGE} (${deps[DEFAULT_CORE_PACKAGE]})${
         presentWrappers.length ? ` with ${presentWrappers.join(", ")}` : ""
       }.`,
     });
@@ -148,7 +153,7 @@ export async function checkConfigAndPackages(
 export async function checkBackendHealth(backendUrl: string): Promise<DoctorCheckResult> {
   const healthUrl = `${backendUrl.replace(/\/+$/, "")}/health`;
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), 5_000);
+  const timer = setTimeout(() => controller.abort(), DEFAULT_CHECK_TIMEOUT_MS);
 
   try {
     const res = await fetch(healthUrl, { signal: controller.signal });
@@ -195,7 +200,10 @@ export async function checkOpenApiDrift(dest: string, openApiPath: string): Prom
       ? (spec.paths as Record<string, unknown>)
       : {};
   const pathCount = Object.keys(pathsObj).length;
-  const expectedRoutes = ["/api/v1/transitions/validate", "/api/v1/decisions"];
+  const expectedRoutes = [
+    DEFAULT_BACKEND_ROUTES.validateTransition,
+    DEFAULT_BACKEND_ROUTES.recordDecision,
+  ];
   const missing = expectedRoutes.filter((route) => !(route in pathsObj));
 
   if (missing.length > 0) {

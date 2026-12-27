@@ -1,12 +1,19 @@
 import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
-import { DEFAULT_IVLABS_CONFIG } from "../config/ivlabsConfig";
+import {
+  DEFAULT_BACKEND_URL,
+  DEFAULT_CORE_PACKAGE,
+  DEFAULT_HTTP_TIMEOUT_MS,
+  DEFAULT_IVLABS_CONFIG,
+  buildDefaultTemplateContext,
+} from "../config/index";
 import { buildLessonBundleJsonSchema } from "../schema/lessonBundle";
 import { createStarterBundle } from "./init/bundle";
 import { runInitInstallers } from "./init/installers";
 import { collectInitAnswers } from "./init/prompts";
+import { getReadmeFile } from "./init/readme";
 import { materializeBackend, materializeWrapper } from "./init/templates";
-import { WRAPPER_PACKAGES, type InitOptions, type TemplateContext } from "./init/types";
+import type { InitOptions, TemplateContext } from "./init/types";
 
 export type { InitOptions } from "./init/types";
 
@@ -15,6 +22,7 @@ export async function runInit(targetDir: string | undefined, opts: InitOptions =
   const {
     resolvedDir,
     wrapper,
+    lang,
     backend,
     profileName,
     backendUrl,
@@ -27,24 +35,22 @@ export async function runInit(targetDir: string | undefined, opts: InitOptions =
     pyTool,
     isInteractive,
   } = answers;
-
+  
+  const writeReadme = true;
   const dest = path.resolve(process.cwd(), resolvedDir);
   await mkdir(dest, { recursive: true });
 
-  const resolvedBackendUrl = backendUrl ?? "http://localhost:8000";
-  const ctx: TemplateContext = {
-    projectName: path.basename(dest) || "ivlabs-project",
+  const projectName = path.basename(dest) || "ivlabs-project";
+  const resolvedBackendUrl = backendUrl ?? DEFAULT_BACKEND_URL;
+  const ctx: TemplateContext = buildDefaultTemplateContext({
+    projectName,
     wrapper,
+    lang,
+    pm,
     backend,
-    corePackage: DEFAULT_IVLABS_CONFIG.corePackage,
-    coreVersion: "^0.1.0",
-    pythonCoreVersion: ">=0.3.2,<0.4.0",
-    backendVersion: backend === "flask" ? ">=0.1.3,<0.2.0" : ">=0.3.2,<0.4.0",
-    wrapperPackage: WRAPPER_PACKAGES[wrapper],
-    wrapperVersion: "^0.1.0",
     profileName,
     backendUrl: resolvedBackendUrl,
-  };
+  });
 
   const profiles = {
     ...structuredClone(DEFAULT_IVLABS_CONFIG.profiles!),
@@ -53,7 +59,7 @@ export async function runInit(targetDir: string | undefined, opts: InitOptions =
           [profileName]: {
             baseUrl: backendUrl,
             adapter: backend === "flask" ? "flask" : "fastapi",
-            timeoutMs: 10_000,
+            timeoutMs: DEFAULT_HTTP_TIMEOUT_MS,
           },
         }
       : {}),
@@ -63,7 +69,7 @@ export async function runInit(targetDir: string | undefined, opts: InitOptions =
     $schema: "./ivlabs.schema.json",
     wrapper,
     backend,
-    corePackage: DEFAULT_IVLABS_CONFIG.corePackage,
+    corePackage: DEFAULT_CORE_PACKAGE,
     defaultProfile: profileName,
     profiles,
   };
@@ -93,10 +99,36 @@ export async function runInit(targetDir: string | undefined, opts: InitOptions =
     writtenFiles.push("bundle.json");
   }
 
+  let wrapperFiles: string[] = [];
+  let backendFiles: string[] = [];
   if (writeTemplates) {
-    const wrapperFiles = await materializeWrapper(dest, ctx);
-    const backendFiles = await materializeBackend(dest, ctx);
+    wrapperFiles = await materializeWrapper(dest, ctx);
+    backendFiles = await materializeBackend(dest, ctx);
     writtenFiles.push(...wrapperFiles, ...backendFiles);
+  }
+
+  if (writeReadme) {
+    const wrapperDir =
+      wrapperFiles.find((f) => f.endsWith("/package.json"))?.split("/")[0] ?? "frontend";
+    const backendDir =
+      backendFiles.find((f) => f.includes("/"))?.split("/")[0] ?? "server";
+
+    const readmeContent = getReadmeFile({
+      projectName,
+      wrapper,
+      lang,
+      backend,
+      pm: pm ?? "pnpm",
+      profileName,
+      backendUrl: resolvedBackendUrl,
+      wrapperDir,
+      backendDir,
+      hasStarterBundle: writeStarterBundle,
+      hasSchema: writeSchema,
+    });
+
+    await writeFile(path.join(dest, "README.md"), readmeContent, "utf8");
+    writtenFiles.push("README.md");
   }
 
   const { installResult, pythonInstallResult } = await runInitInstallers({
@@ -115,6 +147,7 @@ export async function runInit(targetDir: string | undefined, opts: InitOptions =
     directory: dest,
     files: writtenFiles,
     ...config,
+    lang,
     shouldInstall,
     ...(installResult ? { install: installResult } : {}),
     pythonInstall: pythonInstallResult,

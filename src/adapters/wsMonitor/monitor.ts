@@ -1,3 +1,4 @@
+import { DEFAULT_WS_MAX_RECONNECT_DELAY_MS } from "../../config/defaults";
 import { extractRoomSnapshot } from "./format";
 import { appendEnvelopeLog, resolveLogPath } from "./log";
 import type {
@@ -23,7 +24,8 @@ export function startWsMonitor(config: WsMonitorConfig): WsMonitorHandle {
   const clientId = config.clientId ?? `ivlabs-cli-${process.pid}`;
   const role = config.role ?? "observer";
   const reconnectEnabled = config.reconnect ?? true;
-  const maxReconnectDelayMs = config.maxReconnectDelayMs ?? 15_000;
+  const maxReconnectDelayMs =
+    config.maxReconnectDelayMs ?? DEFAULT_WS_MAX_RECONNECT_DELAY_MS;
   const allowedTypes =
     config.eventFilter && config.eventFilter.length > 0
       ? new Set(config.eventFilter)

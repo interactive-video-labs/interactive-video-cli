@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { DEFAULT_BUNDLE_VERSION } from "../config/defaults";
 
 export const EDITOR_ONLY_BUNDLE_KEYS = [
   "nodePositions",
@@ -49,7 +50,7 @@ export const TranslationDictionarySchema = z.record(
 );
 
 export const LessonBundleSchema = z.object({
-  version: z.string().min(1).default("0.1.0"),
+  version: z.string().min(1).default(DEFAULT_BUNDLE_VERSION),
   entrySegmentId: z.string().min(1),
   segments: z.array(VideoSegmentSchema).min(1),
   cues: z.array(CuePointSchema),
@@ -134,7 +135,7 @@ export function normalizeAndParseLessonBundle(raw: unknown): SanitizedLessonBund
     version:
       typeof record.version === "string" && record.version.trim()
         ? record.version.trim()
-        : "0.1.0",
+        : DEFAULT_BUNDLE_VERSION,
     entrySegmentId,
     segments: segmentsWithEntry,
     cues: normalizedCues,

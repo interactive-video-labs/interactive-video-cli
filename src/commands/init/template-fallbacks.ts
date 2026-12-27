@@ -76,6 +76,23 @@ export function buildFallbackWrapperFiles(ctx: TemplateContext): Record<string, 
           ) + "\n",
         "src/App.svelte": `<script lang="ts">\n  import bundle from "../bundle.json";\n</script>\n\n<main data-entry={bundle.entrySegmentId}>\n  <h1>${ctx.projectName}</h1>\n</main>\n`,
       };
+    case "vanilla":
+      return {
+        "package.json":
+          JSON.stringify(
+            {
+              name: ctx.projectName,
+              private: true,
+              type: "module",
+              dependencies: {
+                [ctx.corePackage]: ctx.coreVersion,
+              },
+            },
+            null,
+            2
+          ) + "\n",
+        "src/main.ts": `import bundle from "../bundle.json";\n\nconsole.log("${ctx.projectName}", bundle.entrySegmentId);\n`,
+      };
   }
 }
 

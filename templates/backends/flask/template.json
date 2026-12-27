@@ -26,6 +26,10 @@
       "target": "pyproject.toml"
     },
     {
+      "source": ".gitignore.tmpl",
+      "target": ".gitignore"
+    },
+    {
       "source": "app/__init__.py.tmpl",
       "target": "app/__init__.py"
     }

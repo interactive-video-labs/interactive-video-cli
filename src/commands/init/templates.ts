@@ -1,11 +1,28 @@
 import { access, mkdir, readdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { buildFallbackBackendFile, buildFallbackWrapperFiles } from "./template-fallbacks";
 import type { TemplateContext } from "./types";
+import { existsSync } from "node:fs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const TEMPLATES_ROOT = path.resolve(__dirname, "../../../templates");
+function resolveTemplatesRoot(): string {
+  const candidates = [
+    path.resolve(__dirname, "../templates"),
+    path.resolve(__dirname, "../../templates"),
+    path.resolve(__dirname, "../../../templates"),
+  ];
 
+  for (const candidate of candidates) {
+    if (existsSync(path.join(candidate, "wrappers")) || existsSync(path.join(candidate, "backends"))) {
+      return candidate;
+    }
+  }
+
+  return candidates[0];
+}
+
+const TEMPLATES_ROOT = resolveTemplatesRoot();
 export async function pathExists(targetPath: string): Promise<boolean> {
   try {
     await access(targetPath);
@@ -31,6 +48,11 @@ function interpolateTemplate(content: string, ctx: TemplateContext): string {
     .replaceAll("{{apiBaseUrl}}", ctx.backendUrl);
 }
 
+function resolveOutputFileName(entryName: string): string {
+  const stripped = entryName.endsWith(".tmpl") ? entryName.slice(0, -5) : entryName;
+  return stripped === "gitignore" ? ".gitignore" : stripped;
+}
+
 async function copyTemplateTree(
   srcDir: string,
   destDir: string,
@@ -50,7 +72,7 @@ async function copyTemplateTree(
     }
 
     const srcPath = path.join(srcDir, entry.name);
-    const outName = entry.name.endsWith(".tmpl") ? entry.name.slice(0, -5) : entry.name;
+    const outName = resolveOutputFileName(entry.name);
     const relPath = relPrefix ? `${relPrefix}/${outName}` : outName;
     const destPath = path.join(destDir, outName);
 
@@ -78,83 +100,15 @@ async function copyTemplateTree(
   return written;
 }
 
-function buildFallbackWrapperFiles(ctx: TemplateContext): Record<string, string> {
-  switch (ctx.wrapper) {
-    case "react":
-      return {
-        "package.json":
-          JSON.stringify(
-            {
-              name: ctx.projectName,
-              private: true,
-              type: "module",
-              dependencies: {
-                [ctx.corePackage]: ctx.coreVersion,
-                [ctx.wrapperPackage]: ctx.wrapperVersion,
-                react: "^18.2.0",
-                "react-dom": "^18.2.0",
-              },
-            },
-            null,
-            2
-          ) + "\n",
-        "src/App.tsx": `import bundle from "../bundle.json";\n\nexport function App() {\n  return (\n    <main data-ivlabs-project="${ctx.projectName}">\n      <h1>${ctx.projectName}</h1>\n      <p>Entry segment: {bundle.entrySegmentId}</p>\n    </main>\n  );\n}\n\nexport default App;\n`,
-      };
-    case "vue":
-      return {
-        "package.json":
-          JSON.stringify(
-            {
-              name: ctx.projectName,
-              private: true,
-              type: "module",
-              dependencies: {
-                [ctx.corePackage]: ctx.coreVersion,
-                [ctx.wrapperPackage]: ctx.wrapperVersion,
-                vue: "^3.4.0",
-              },
-            },
-            null,
-            2
-          ) + "\n",
-        "src/App.vue": `<script setup lang="ts">\nimport bundle from "../bundle.json";\n</script>\n\n<template>\n  <main :data-ivlabs-entry="bundle.entrySegmentId">\n    <h1>${ctx.projectName}</h1>\n  </main>\n</template>\n`,
-      };
-    case "angular":
-      return {
-        "package.json":
-          JSON.stringify(
-            {
-              name: ctx.projectName,
-              private: true,
-              dependencies: {
-                [ctx.corePackage]: ctx.coreVersion,
-                [ctx.wrapperPackage]: ctx.wrapperVersion,
-              },
-            },
-            null,
-            2
-          ) + "\n",
-        "src/app.component.ts": `import { Component } from "@angular/core";\n\n@Component({\n  selector: "app-root",\n  standalone: true,\n  template: \`<h1>${ctx.projectName}</h1>\`,\n})\nexport class AppComponent {}\n`,
-      };
-    case "svelte":
-      return {
-        "package.json":
-          JSON.stringify(
-            {
-              name: ctx.projectName,
-              private: true,
-              dependencies: {
-                [ctx.corePackage]: ctx.coreVersion,
-                [ctx.wrapperPackage]: ctx.wrapperVersion,
-                svelte: "^4.2.0",
-              },
-            },
-            null,
-            2
-          ) + "\n",
-        "src/App.svelte": `<script lang="ts">\n  import bundle from "../bundle.json";\n</script>\n\n<main data-entry={bundle.entrySegmentId}>\n  <h1>${ctx.projectName}</h1>\n</main>\n`,
-      };
+async function writeFileMap(dest: string, files: Record<string, string>): Promise<string[]> {
+  const written: string[] = [];
+  for (const [relPath, content] of Object.entries(files)) {
+    const fullPath = path.join(dest, relPath);
+    await mkdir(path.dirname(fullPath), { recursive: true });
+    await writeFile(fullPath, content, "utf8");
+    written.push(relPath);
   }
+  return written;
 }
 
 export async function materializeWrapper(dest: string, ctx: TemplateContext): Promise<string[]> {
@@ -164,15 +118,7 @@ export async function materializeWrapper(dest: string, ctx: TemplateContext): Pr
     return copied;
   }
 
-  const fallbacks = buildFallbackWrapperFiles(ctx);
-  const written: string[] = [];
-  for (const [relPath, content] of Object.entries(fallbacks)) {
-    const fullPath = path.join(dest, relPath);
-    await mkdir(path.dirname(fullPath), { recursive: true });
-    await writeFile(fullPath, content, "utf8");
-    written.push(relPath);
-  }
-  return written;
+  return writeFileMap(dest, buildFallbackWrapperFiles(ctx));
 }
 
 export async function materializeBackend(dest: string, ctx: TemplateContext): Promise<string[]> {
@@ -187,15 +133,13 @@ export async function materializeBackend(dest: string, ctx: TemplateContext): Pr
     return copied;
   }
 
-  const fallbackRel =
-    ctx.backend === "fastapi" ? "server/app/main.py" : "server/app/__init__.py";
-  const fallbackContent =
-    ctx.backend === "fastapi"
-      ? `from fastapi import FastAPI\n\napp = FastAPI(title="${ctx.projectName}")\n\n@app.get("/health")\ndef health():\n    return {"status": "ok", "adapter": "fastapi"}\n`
-      : `from flask import Flask, jsonify\n\ndef create_app() -> Flask:\n    app = Flask("${ctx.projectName}")\n\n    @app.get("/health")\n    def health():\n        return jsonify({"status": "ok", "adapter": "flask"})\n\n    return app\n`;
+  const fallback = buildFallbackBackendFile(ctx);
+  if (!fallback) {
+    return [];
+  }
 
-  const fullPath = path.join(dest, fallbackRel);
+  const fullPath = path.join(dest, fallback.relPath);
   await mkdir(path.dirname(fullPath), { recursive: true });
-  await writeFile(fullPath, fallbackContent, "utf8");
-  return [fallbackRel];
+  await writeFile(fullPath, fallback.content, "utf8");
+  return [fallback.relPath];
 }

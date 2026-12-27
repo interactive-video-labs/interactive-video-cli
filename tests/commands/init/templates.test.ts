@@ -2,7 +2,7 @@ import { mkdtemp, readFile, rm } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
-import { materializeBackend } from "../../../src/commands/init/templates";
+import { materializeBackend, materializeWrapper } from "../../../src/commands/init/templates";
 import type { TemplateContext } from "../../../src/commands/init/types";
 
 const tempDirs: string[] = [];
@@ -62,7 +62,7 @@ describe("materializeBackend", () => {
       );
       expect(manifest).not.toContain("{{pythonCoreVersion}}");
       expect(manifest).not.toContain("{{backendVersion}}");
-      expect(gitignore).toContain(".venv/");
+      expect(gitignore).toContain("__pycache__/");
       expect(appSource).toContain("http://localhost:8000");
       expect(appSource).not.toContain("{{apiBaseUrl}}");
     }

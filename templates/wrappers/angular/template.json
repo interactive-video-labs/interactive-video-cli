@@ -23,6 +23,10 @@
       "target": "package.json"
     },
     {
+      "source": ".gitignore.tmpl",
+      "target": ".gitignore"
+    },
+    {
       "source": "src/app.component.ts.tmpl",
       "target": "src/app/app.component.ts"
     }

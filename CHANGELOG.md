@@ -1,3 +1,14 @@
+## v0.2.1 2026-12-27
+
+### Added
+
+- add tests for CLI program, scaffold, and workspace commands
+- add comprehensive tests for sync commands and lesson bundle schema
+
+### Changed
+
+- Merge pull request #23 from taj54/main
+
 ## v0.2.0 2026-12-26
 
 ### Added

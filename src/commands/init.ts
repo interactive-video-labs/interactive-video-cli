@@ -5,6 +5,7 @@ import { buildLessonBundleJsonSchema } from "../schema/lessonBundle";
 import { createStarterBundle } from "./init/bundle";
 import { runInitInstallers } from "./init/installers";
 import { collectInitAnswers } from "./init/prompts";
+import { getReadmeFile } from "./init/readme";
 import { materializeBackend, materializeWrapper } from "./init/templates";
 import { WRAPPER_PACKAGES, type InitOptions, type TemplateContext } from "./init/types";
 
@@ -27,13 +28,15 @@ export async function runInit(targetDir: string | undefined, opts: InitOptions =
     pyTool,
     isInteractive,
   } = answers;
-
+  
+  const writeReadme = true;
   const dest = path.resolve(process.cwd(), resolvedDir);
   await mkdir(dest, { recursive: true });
 
+  const projectName = path.basename(dest) || "ivlabs-project";
   const resolvedBackendUrl = backendUrl ?? "http://localhost:8000";
   const ctx: TemplateContext = {
-    projectName: path.basename(dest) || "ivlabs-project",
+    projectName,
     wrapper,
     backend,
     corePackage: DEFAULT_IVLABS_CONFIG.corePackage,
@@ -93,10 +96,36 @@ export async function runInit(targetDir: string | undefined, opts: InitOptions =
     writtenFiles.push("bundle.json");
   }
 
+  let wrapperFiles: string[] = [];
+  let backendFiles: string[] = [];
   if (writeTemplates) {
-    const wrapperFiles = await materializeWrapper(dest, ctx);
-    const backendFiles = await materializeBackend(dest, ctx);
+    wrapperFiles = await materializeWrapper(dest, ctx);
+    backendFiles = await materializeBackend(dest, ctx);
     writtenFiles.push(...wrapperFiles, ...backendFiles);
+  }
+
+  if (writeReadme) {
+    const wrapperDir =
+      wrapperFiles.find((f) => f.endsWith("/package.json"))?.split("/")[0] ?? "frontend";
+    const backendDir =
+      backendFiles.find((f) => f.includes("/"))?.split("/")[0] ?? "server";
+
+    const readmeContent = getReadmeFile({
+      projectName,
+      wrapper,
+      lang: "ts",
+      backend,
+      pm: pm ?? "pnpm",
+      profileName,
+      backendUrl: resolvedBackendUrl,
+      wrapperDir,
+      backendDir,
+      hasStarterBundle: writeStarterBundle,
+      hasSchema: writeSchema,
+    });
+
+    await writeFile(path.join(dest, "README.md"), readmeContent, "utf8");
+    writtenFiles.push("README.md");
   }
 
   const { installResult, pythonInstallResult } = await runInitInstallers({

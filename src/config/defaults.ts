@@ -5,7 +5,7 @@ export const NODE_MIN_MAJOR = 22;
 export const DEFAULT_BACKEND_URL = "http://localhost:8000";
 export const DEFAULT_PROFILE_NAME = "local";
 export const DEFAULT_CORE_PACKAGE = "@interactive-video-labs/core";
-export const DEFAULT_BUNDLE_VERSION = "0.1.0";
+export const DEFAULT_BUNDLE_VERSION = "0.3.0";
 
 export const DEFAULT_HTTP_TIMEOUT_MS = 10_000;
 export const DEFAULT_CHECK_TIMEOUT_MS = 5_000;

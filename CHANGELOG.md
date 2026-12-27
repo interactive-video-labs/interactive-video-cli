@@ -1,3 +1,10 @@
+## v0.2.4 2026-12-27
+
+### Changed
+
+- Merge pull request #33 from taj54/main
+- readme file attached in package
+
 ## v0.2.3 2026-12-27
 
 ### Added

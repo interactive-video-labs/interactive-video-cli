@@ -1,4 +1,4 @@
-import type { LiveRoomSnapshot, LiveSyncEnvelope } from "./types.js";
+import type { LiveRoomSnapshot, LiveSyncEnvelope } from "./types";
 
 export function formatLiveSyncEnvelope(env: LiveSyncEnvelope): string {
   const ts =

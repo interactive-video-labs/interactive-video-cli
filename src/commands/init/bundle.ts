@@ -1,4 +1,4 @@
-import type { LessonBundle } from "../../schema/lessonBundle.js";
+import type { LessonBundle } from "../../schema/lessonBundle";
 
 export function createStarterBundle(): LessonBundle {
   return {

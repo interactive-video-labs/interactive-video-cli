@@ -4,7 +4,7 @@ import type {
   DebuggerLogEntry,
   DebuggerSummaryReport,
   PlayerLifecycleEventType,
-} from "./types.js";
+} from "./types";
 
 const LIFECYCLE_EVENTS: readonly PlayerLifecycleEventType[] = [
   "PLAYER_LOADED",

@@ -1,9 +1,9 @@
-import { createSyncClient, toSyncApiError } from "./client.js";
+import { createSyncClient, toSyncApiError } from "./client";
 import type {
   BackendSyncProfile,
   TransitionCheckOptions,
   TransitionValidationResult,
-} from "./types.js";
+} from "./types";
 
 export async function runSyncValidateTransition(
   profile: BackendSyncProfile,

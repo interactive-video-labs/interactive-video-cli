@@ -1,6 +1,6 @@
 import { appendFile, mkdir } from "node:fs/promises";
 import path from "node:path";
-import type { LiveSyncEnvelope } from "./types.js";
+import type { LiveSyncEnvelope } from "./types";
 
 export function resolveLogPath(outLogPath?: string): string | null {
   return outLogPath ? path.resolve(process.cwd(), outLogPath) : null;

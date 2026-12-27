@@ -1,8 +1,8 @@
-export { runSyncCheck } from "./check.js";
-export { SyncApiError, createSyncClient, toSyncApiError } from "./client.js";
-export { runSyncReplay } from "./replay.js";
-export { runSyncSession } from "./session.js";
-export { runSyncValidateTransition } from "./transition.js";
+export { runSyncCheck } from "./check";
+export { SyncApiError, createSyncClient, toSyncApiError } from "./client";
+export { runSyncReplay } from "./replay";
+export { runSyncSession } from "./session";
+export { runSyncValidateTransition } from "./transition";
 export type {
   BackendAdapterKind,
   BackendSyncProfile,
@@ -15,4 +15,4 @@ export type {
   SyncRouteConfig,
   TransitionCheckOptions,
   TransitionValidationResult,
-} from "./types.js";
+} from "./types";

@@ -1,4 +1,4 @@
-import { runInit, type InitOptions } from "./init.js";
+import { runInit, type InitOptions } from "./init";
 
 export interface LegacyCreateOptions extends InitOptions {
   quiet?: boolean;

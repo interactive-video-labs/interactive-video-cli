@@ -1,12 +1,12 @@
 import { readFile } from "node:fs/promises";
 import path from "node:path";
-import { createSyncClient, toSyncApiError } from "./client.js";
+import { createSyncClient, toSyncApiError } from "./client";
 import type {
   BackendSyncProfile,
   DecisionLedgerEntry,
   ReplayOptions,
   ReplayReport,
-} from "./types.js";
+} from "./types";
 
 export async function runSyncReplay(
   profile: BackendSyncProfile,

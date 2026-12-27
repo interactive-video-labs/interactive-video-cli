@@ -1,7 +1,7 @@
 import { readFile } from "node:fs/promises";
 import path from "node:path";
-import { extractPersistenceBundle } from "./pack.js";
-import type { BundleDiffReport, DiffOptions } from "./types.js";
+import { extractPersistenceBundle } from "./pack";
+import type { BundleDiffReport, DiffOptions } from "./types";
 
 function diffMaps<T>(
   leftMap: Map<string, T>,

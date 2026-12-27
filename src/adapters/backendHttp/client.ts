@@ -1,4 +1,4 @@
-import { BackendHttpError } from "./errors.js";
+import { BackendHttpError } from "./errors";
 import {
   DEFAULT_BACKEND_ROUTES,
   type BackendAdapterKind,
@@ -9,7 +9,7 @@ import {
   type SessionStateResponse,
   type TransitionValidationPayload,
   type TransitionValidationResponse,
-} from "./types.js";
+} from "./types";
 
 export class BackendHttpClient {
   private readonly baseUrl: string;

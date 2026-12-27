@@ -1,5 +1,5 @@
-export { extractRoomSnapshot, formatLiveSyncEnvelope } from "./format.js";
-export { startWsMonitor } from "./monitor.js";
+export { extractRoomSnapshot, formatLiveSyncEnvelope } from "./format";
+export { startWsMonitor } from "./monitor";
 export type {
   LiveRoomSnapshot,
   LiveSyncEnvelope,
@@ -8,5 +8,5 @@ export type {
   WsMonitorConfig,
   WsMonitorHandle,
   WsMonitorStats,
-} from "./types.js";
-export { buildLiveSyncUrl } from "./url.js";
+} from "./types";
+export { buildLiveSyncUrl } from "./url";

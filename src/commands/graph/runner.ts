@@ -1,7 +1,7 @@
 import path from "node:path";
-import { loadBundle } from "./loader.js";
-import type { GraphValidateOptions, GraphValidateReport } from "./types.js";
-import { validateProject } from "./validate.js";
+import { loadBundle } from "./loader";
+import type { GraphValidateOptions, GraphValidateReport } from "./types";
+import { validateProject } from "./validate";
 
 export async function runGraphValidate(
   bundlePath: string,

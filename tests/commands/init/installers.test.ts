@@ -2,7 +2,7 @@ import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
-import { runInitInstallers } from "../../../src/commands/init/installers.js";
+import { runInitInstallers } from "../../../src/commands/init/installers";
 
 const tempDirs: string[] = [];
 

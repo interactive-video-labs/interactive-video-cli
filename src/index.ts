@@ -1,11 +1,10 @@
-#!/usr/bin/env node
-import { createProgram } from "./cli/program.js";
-import { registerBundleCommands } from "./cli/commands/bundle.js";
-import { registerGraphCommands } from "./cli/commands/graph.js";
-import { registerScaffoldCommands } from "./cli/commands/scaffold.js";
-import { registerSyncCommands } from "./cli/commands/sync.js";
-import { registerWatchCommands } from "./cli/commands/watch.js";
-import { registerWorkspaceCommands } from "./cli/commands/workspace.js";
+import { createProgram } from "./cli/program";
+import { registerBundleCommands } from "./cli/commands/bundle";
+import { registerGraphCommands } from "./cli/commands/graph";
+import { registerScaffoldCommands } from "./cli/commands/scaffold";
+import { registerSyncCommands } from "./cli/commands/sync";
+import { registerWatchCommands } from "./cli/commands/watch";
+import { registerWorkspaceCommands } from "./cli/commands/workspace";
 
 const program = createProgram();
 

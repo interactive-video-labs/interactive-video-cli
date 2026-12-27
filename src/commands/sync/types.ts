@@ -1,7 +1,7 @@
 import type {
   BackendAdapterKind,
   BackendRouteTemplates,
-} from "../../adapters/backendHttp/index.js";
+} from "../../adapters/backendHttp/index";
 
 export type { BackendAdapterKind };
 export type SyncRouteConfig = BackendRouteTemplates;

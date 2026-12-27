@@ -1,8 +1,10 @@
+import { readFileSync } from "node:fs";
 import { Command } from "commander";
 import {
   loadIvLabsConfig,
   resolveBackendSyncProfile,
-} from "../config/ivlabsConfig.js";
+} from "../config/ivlabsConfig";
+import pkg from "../../package.json" with { type: "json" };
 
 export interface GlobalOptions {
   json?: boolean;
@@ -10,13 +12,23 @@ export interface GlobalOptions {
   profile?: string;
 }
 
+function readCliVersion(): string {
+  try {
+    return pkg.version ?? "0.0.0";
+  } catch {
+    return "0.0.0";
+  }
+}
+
+export const CLI_VERSION = readCliVersion();
+
 export function createProgram(): Command {
   return new Command()
     .name("ivlabs")
     .description(
       "Interactive Video Labs CLI — scaffolding, cue/graph checks, bundle hygiene, and sync"
     )
-    .version("0.1.0")
+    .version(CLI_VERSION, "-v, --version", "Output the current CLI version")
     .option("--json", "Output machine-readable JSON")
     .option("--config <path>", "Path to ivlabs.config.json")
     .option("--profile <name>", "Backend/environment profile name");

@@ -1,4 +1,4 @@
-import type { BackendAdapterKind } from "./types.js";
+import type { BackendAdapterKind } from "./types";
 
 export class BackendHttpError extends Error {
   readonly status: number;

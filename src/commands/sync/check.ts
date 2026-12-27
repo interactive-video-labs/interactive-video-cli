@@ -1,10 +1,10 @@
-import { DEFAULT_BACKEND_ROUTES } from "../../adapters/backendHttp/index.js";
-import { createSyncClient, toSyncApiError } from "./client.js";
+import { DEFAULT_BACKEND_ROUTES } from "../../adapters/backendHttp/index";
+import { createSyncClient, toSyncApiError } from "./client";
 import type {
   BackendSyncProfile,
   SyncCheckOptions,
   SyncCheckReport,
-} from "./types.js";
+} from "./types";
 
 export async function runSyncCheck(
   profile: BackendSyncProfile,

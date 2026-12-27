@@ -1,6 +1,6 @@
 import { readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
-import { fileExists } from "../../utils/fs.js";
+import { fileExists } from "../../utils/fs";
 
 export function stripEditorMetadata(raw: unknown): Record<string, unknown> | null {
   if (!raw || typeof raw !== "object" || Array.isArray(raw)) {

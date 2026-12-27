@@ -6,7 +6,7 @@ import {
   buildPythonInstallArgs,
   parsePythonTool,
   runPythonInstall,
-} from "../../src/utils/pythonInstaller.js";
+} from "../../src/utils/pythonInstaller";
 
 const tempDirs: string[] = [];
 

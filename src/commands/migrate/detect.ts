@@ -1,7 +1,7 @@
 import { access, readFile } from "node:fs/promises";
 import path from "node:path";
-import type { BackendType, MigratedIvLabsConfig, WrapperType } from "./types.js";
-import { fileExists } from "../../utils/fs.js"; 
+import type { BackendType, MigratedIvLabsConfig, WrapperType } from "./types";
+import { fileExists } from "../../utils/fs"; 
 
 const VALID_WRAPPERS: readonly WrapperType[] = ["react", "vue", "angular", "svelte"];
 const VALID_BACKENDS: readonly BackendType[] = ["none", "fastapi", "flask"];

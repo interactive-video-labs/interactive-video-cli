@@ -4,8 +4,8 @@ import {
   runSyncReplay,
   runSyncSession,
   runSyncValidateTransition,
-} from "../../commands/sync/index.js";
-import { getGlobals, getSyncProfile } from "../program.js";
+} from "../../commands/sync/index";
+import { getGlobals, getSyncProfile } from "../program";
 
 export function registerSyncCommands(program: Command): void {
   const syncCmd = program

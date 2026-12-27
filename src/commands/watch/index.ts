@@ -1,5 +1,5 @@
-export { runWatchDebuggerImport, normalizeEntries, toEpochMs } from "./debugger.js";
-export { runWatchRoom } from "./room.js";
+export { runWatchDebuggerImport, normalizeEntries, toEpochMs } from "./debugger";
+export { runWatchRoom } from "./room";
 export type {
   DebuggerLogEntry,
   DebuggerSummaryReport,
@@ -7,4 +7,4 @@ export type {
   LiveSyncEventType,
   PlayerLifecycleEventType,
   WatchRoomOptions,
-} from "./types.js";
+} from "./types";

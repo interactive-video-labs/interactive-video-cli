@@ -1,18 +1,18 @@
 import path from "node:path";
-import type { BackendKind } from "../../config/ivlabsConfig.js";
+import type { BackendKind } from "../../config/ivlabsConfig";
 import {
     detectPackageManager,
     runPackageInstall,
     type InstallResult,
     type PackageManager,
-} from "../../utils/packageManager.js";
+} from "../../utils/packageManager";
 import {
     runPythonInstall,
     type PythonInstallResult,
     type PythonTool,
-} from "../../utils/pythonInstaller.js";
-import { pathExists } from "./templates.js";
-import type { InitOptions } from "./types.js";
+} from "../../utils/pythonInstaller";
+import { pathExists } from "./templates";
+import type { InitOptions } from "./types";
 
 export async function findPythonManifest(
     dest: string

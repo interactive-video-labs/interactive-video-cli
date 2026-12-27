@@ -1,8 +1,8 @@
 import {
   formatLiveSyncEnvelope,
   startWsMonitor,
-} from "../../adapters/wsMonitor/index.js";
-import type { WatchRoomOptions } from "./types.js";
+} from "../../adapters/wsMonitor/index";
+import type { WatchRoomOptions } from "./types";
 
 export async function runWatchRoom(opts: WatchRoomOptions): Promise<void> {
   const monitor = startWsMonitor({

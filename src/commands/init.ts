@@ -1,14 +1,14 @@
 import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
-import { DEFAULT_IVLABS_CONFIG } from "../config/ivlabsConfig.js";
-import { buildLessonBundleJsonSchema } from "../schema/lessonBundle.js";
-import { createStarterBundle } from "./init/bundle.js";
-import { runInitInstallers } from "./init/installers.js";
-import { collectInitAnswers } from "./init/prompts.js";
-import { materializeBackend, materializeWrapper } from "./init/templates.js";
-import { WRAPPER_PACKAGES, type InitOptions, type TemplateContext } from "./init/types.js";
+import { DEFAULT_IVLABS_CONFIG } from "../config/ivlabsConfig";
+import { buildLessonBundleJsonSchema } from "../schema/lessonBundle";
+import { createStarterBundle } from "./init/bundle";
+import { runInitInstallers } from "./init/installers";
+import { collectInitAnswers } from "./init/prompts";
+import { materializeBackend, materializeWrapper } from "./init/templates";
+import { WRAPPER_PACKAGES, type InitOptions, type TemplateContext } from "./init/types";
 
-export type { InitOptions } from "./init/types.js";
+export type { InitOptions } from "./init/types";
 
 export async function runInit(targetDir: string | undefined, opts: InitOptions = {}) {
   const answers = await collectInitAnswers(targetDir, opts);

@@ -1,8 +1,8 @@
 import {
   BackendHttpClient,
   BackendHttpError,
-} from "../../adapters/backendHttp/index.js";
-import type { BackendSyncProfile } from "./types.js";
+} from "../../adapters/backendHttp/index";
+import type { BackendSyncProfile } from "./types";
 
 export class SyncApiError extends Error {
   readonly status: number;

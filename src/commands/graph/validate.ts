@@ -1,4 +1,4 @@
-import type { ProjectBundle, ValidationIssue } from "./types.js";
+import type { ProjectBundle, ValidationIssue } from "./types";
 
 export function validateProject(bundle: ProjectBundle): ValidationIssue[] {
   const issues: ValidationIssue[] = [];

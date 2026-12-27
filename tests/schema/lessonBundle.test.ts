@@ -10,7 +10,7 @@ import {
   RawEditorBundleSchema,
   TranslationDictionarySchema,
   VideoSegmentSchema,
-} from "../../src/schema/lessonBundle.js";
+} from "../../src/schema/lessonBundle";
 
 describe("lessonBundle schema & normalization", () => {
   describe("schemas", () => {

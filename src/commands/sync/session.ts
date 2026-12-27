@@ -1,5 +1,5 @@
-import { createSyncClient, toSyncApiError } from "./client.js";
-import type { BackendSyncProfile } from "./types.js";
+import { createSyncClient, toSyncApiError } from "./client";
+import type { BackendSyncProfile } from "./types";
 
 export async function runSyncSession(
   profile: BackendSyncProfile,

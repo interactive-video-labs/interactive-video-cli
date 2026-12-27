@@ -5,8 +5,8 @@ import {
   checkNodeRuntime,
   checkOpenApiDrift,
   checkPnpm,
-} from "./checks.js";
-import type { DoctorCheckResult, DoctorOptions, DoctorReport } from "./types.js";
+} from "./checks";
+import type { DoctorCheckResult, DoctorOptions, DoctorReport } from "./types";
 
 export async function runDoctor(targetDir = ".", opts: DoctorOptions = {}): Promise<DoctorReport> {
   const dest = path.resolve(process.cwd(), targetDir);

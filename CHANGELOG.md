@@ -1,3 +1,41 @@
+## v0.2.3 2026-12-27
+
+### Added
+
+- modularize templates, add --lang flag, and fix pnpm builds
+- add README generation functionality to init command
+- enhance template handling with dynamic resolution and fallback generation
+- add .gitignore template to FastAPI, Flask, Angular, Svelte, and Vue templates
+- update .gitignore templates for various backends and wrappers; add missing files and improve paths
+- add banner printing functionality to CLI
+- enhance app configuration and add new endpoints for session management
+- add tests for CLI program, scaffold, and workspace commands
+- add comprehensive tests for sync commands and lesson bundle schema
+
+### Changed
+
+- Merge pull request #31 from taj54/main
+- refactor
+- refactor
+- //github.com/taj54/interactive-video-cli
+- refactored removed .tml files
+- main' into main
+- Merge pull request #30 from taj54/main
+- Merge pull request #29 from taj54/main
+- main' into main
+- update pnpm version to 12.31.0 in workflows and package files
+- Merge pull request #28 from taj54/main
+- Merge pull request #27 from interactive-video-labs/version-bump/v0.2.2
+- bump version to v0.2.2
+- Merge pull request #26 from taj54/main
+- simplify package version retrieval in CLI
+- update import paths to remove file extensions and improve consistency
+- Merge pull request #25 from taj54/main
+- main' into main
+- Merge pull request #24 from interactive-video-labs/version-bump/v0.2.1
+- bump version to v0.2.1
+- Merge pull request #23 from taj54/main
+
 ## v0.2.2 2026-12-27
 
 ### Added

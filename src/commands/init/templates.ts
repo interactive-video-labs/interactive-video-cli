@@ -73,6 +73,7 @@ export function scaffoldProject(targetDir: string, options: ScaffoldOptions): Sc
     profileName: options.profileName ?? "local",
     backendUrl: options.backendUrl ?? "http://localhost:8000",
     lang,
+    pm,
     db,
     databaseUrl,
   };
@@ -99,9 +100,12 @@ export function scaffoldProject(targetDir: string, options: ScaffoldOptions): Sc
 }
 
 export async function materializeWrapper(dest: string, ctx: TemplateContext): Promise<string[]> {
+  const lang = ctx.lang ?? "ts";
+  const pm = ctx.pm ?? "pnpm";
   const normalized: TemplateScaffoldContext = {
     ...ctx,
-    lang: "ts",
+    lang,
+    pm,
     db: ctx.backend === "none" ? "none" : "sqlite",
     databaseUrl: "",
   };
@@ -110,7 +114,7 @@ export async function materializeWrapper(dest: string, ctx: TemplateContext): Pr
   if (Object.keys(frontendFiles).length > 0) {
     const written = await writeFilesMapAsync(dest, frontendFiles, { recordFromDir: dest });
     const pkgPath = path.join(dest, "package.json");
-    writeFrontendPackageJson(pkgPath, normalized, { frontend: ctx.wrapper, lang: "ts", pm: "pnpm" });
+    writeFrontendPackageJson(pkgPath, normalized, { frontend: ctx.wrapper, lang, pm });
     return [...written, "package.json"];
   }
 

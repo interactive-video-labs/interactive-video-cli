@@ -1,9 +1,11 @@
 import type { BackendKind, WrapperKind } from "../../config/ivlabsConfig";
+import type { TemplateLang } from "../../templates/index";
 import type { PackageManager } from "../../utils/packageManager";
 import type { PythonTool } from "../../utils/pythonInstaller";
 
 export interface InitOptions {
   wrapper?: WrapperKind;
+  lang?: TemplateLang;
   backend?: BackendKind;
   profile?: string;
   backendUrl?: string;
@@ -23,6 +25,8 @@ export interface InitOptions {
 export interface TemplateContext {
   projectName: string;
   wrapper: WrapperKind;
+  lang?: TemplateLang;
+  pm?: PackageManager;
   backend: BackendKind;
   corePackage: string;
   coreVersion: string;
@@ -41,12 +45,12 @@ export const WRAPPER_CHOICES = [
   { value: "svelte", label: "Svelte / SvelteKit", hint: "@interactive-video-labs/svelte" },
 ] as const satisfies ReadonlyArray<{ value: WrapperKind; label: string; hint: string }>;
 
-export const WRAPPER_PACKAGES: Record<WrapperKind, string> = {
-  react: "@interactive-video-labs/react",
-  vue: "@interactive-video-labs/vue",
-  angular: "@interactive-video-labs/angular",
-  svelte: "@interactive-video-labs/svelte",
-};
+export const LANG_CHOICES = [
+  { value: "ts", label: "TypeScript", hint: "Recommended — full type safety" },
+  { value: "js", label: "JavaScript", hint: "Plain JS without tsconfig" },
+] as const satisfies ReadonlyArray<{ value: TemplateLang; label: string; hint: string }>;
+
+export { WRAPPER_PACKAGES } from "../../config/choices";
 
 export const BACKEND_CHOICES = [
   { value: "none", label: "None", hint: "Frontend-only bundle" },

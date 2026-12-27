@@ -1,10 +1,24 @@
 import { InvalidArgumentError } from "commander";
 import type { BackendKind, WrapperKind } from "../config/ivlabsConfig";
+import type { TemplateLang } from "../templates/index";
 import type { PackageManager } from "../utils/packageManager";
 
 const VALID_WRAPPERS: readonly WrapperKind[] = ["react", "vue", "angular", "svelte"];
 const VALID_BACKENDS: readonly BackendKind[] = ["none", "fastapi", "flask"];
 const VALID_PACKAGE_MANAGERS = new Set<PackageManager>(["npm", "pnpm", "yarn"]);
+
+export function parseLanguage(value: string): TemplateLang {
+  const normalized = value.trim().toLowerCase();
+  if (normalized === "ts" || normalized === "typescript") {
+    return "ts";
+  }
+  if (normalized === "js" || normalized === "javascript") {
+    return "js";
+  }
+  throw new InvalidArgumentError(
+    `Unsupported language "${value}". Expected one of: ts, js.`
+  );
+}
 
 export function parseWrapper(value: string): WrapperKind {
   const normalized = value.toLowerCase().replace(/^@interactive-video-labs\//, "");

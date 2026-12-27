@@ -1,10 +1,12 @@
 import path from "node:path";
 import type { BackendKind, WrapperKind } from "../../config/ivlabsConfig";
+import type { TemplateLang } from "../../templates/index";
 import { detectPackageManager, type PackageManager } from "../../utils/packageManager";
 import { createPrompter } from "../../utils/prompts";
 import type { PythonTool } from "../../utils/pythonInstaller";
 import {
   BACKEND_CHOICES,
+  LANG_CHOICES,
   PACKAGE_MANAGER_CHOICES,
   WRAPPER_CHOICES,
   type InitOptions,
@@ -19,6 +21,7 @@ const PYTHON_TOOL_CHOICES = [
 export interface InitAnswers {
   resolvedDir: string;
   wrapper: WrapperKind;
+  lang: TemplateLang;
   backend: BackendKind;
   profileName: string;
   backendUrl: string | undefined;
@@ -50,6 +53,12 @@ export async function collectInitAnswers(
     const wrapper =
       opts.wrapper ??
       (await prompter.askChoice("Select frontend wrapper", WRAPPER_CHOICES, "react"));
+
+    const lang: TemplateLang =
+      opts.lang ??
+      (wrapper === "angular"
+        ? "ts"
+        : await prompter.askChoice("Select frontend language", LANG_CHOICES, "ts"));
 
     const backend =
       opts.backend ??
@@ -124,6 +133,7 @@ export async function collectInitAnswers(
     return {
       resolvedDir,
       wrapper,
+      lang,
       backend,
       profileName,
       backendUrl,

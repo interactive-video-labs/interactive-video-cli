@@ -16,6 +16,7 @@ export async function runInit(targetDir: string | undefined, opts: InitOptions =
   const {
     resolvedDir,
     wrapper,
+    lang,
     backend,
     profileName,
     backendUrl,
@@ -38,6 +39,8 @@ export async function runInit(targetDir: string | undefined, opts: InitOptions =
   const ctx: TemplateContext = {
     projectName,
     wrapper,
+    lang,
+    pm,
     backend,
     corePackage: DEFAULT_IVLABS_CONFIG.corePackage,
     coreVersion: "^0.1.0",
@@ -113,7 +116,7 @@ export async function runInit(targetDir: string | undefined, opts: InitOptions =
     const readmeContent = getReadmeFile({
       projectName,
       wrapper,
-      lang: "ts",
+      lang,
       backend,
       pm: pm ?? "pnpm",
       profileName,
@@ -144,6 +147,7 @@ export async function runInit(targetDir: string | undefined, opts: InitOptions =
     directory: dest,
     files: writtenFiles,
     ...config,
+    lang,
     shouldInstall,
     ...(installResult ? { install: installResult } : {}),
     pythonInstall: pythonInstallResult,

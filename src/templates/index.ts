@@ -16,13 +16,30 @@ export interface TemplateScaffoldContext {
   profileName: string;
   backendUrl: string;
   lang?: TemplateLang;
+  pm?: "pnpm" | "npm" | "yarn";
   db?: import("../config/choices").DbKind;
   databaseUrl?: string;
 }
 
 export type FileMap = Record<string, string>;
 
-export { getBaseFiles, type BaseTemplateOptions } from "./base";
-export { getFrontendFiles } from "./frontend";
-export { getBackendFiles } from "./backend";
-export { getDbFiles, DEFAULT_DB_URLS, type DbKind } from "./db";
+export { getBaseFiles, type BaseTemplateOptions } from "./base/index";
+export {
+  getFrontendFiles,
+  type FrontendContext,
+  type FrontendKind,
+  type FrontendTemplateInput,
+} from "./frontend/index";
+export {
+  getBackendFiles,
+  type BackendContext,
+  type BackendFileMap,
+  type BackendTemplateInput,
+} from "./backend/index";
+export {
+  getDbFiles,
+  DEFAULT_DB_URLS,
+  type DbContext,
+  type DbKind,
+  type DbTemplateInput,
+} from "./db/index";

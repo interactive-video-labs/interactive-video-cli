@@ -4,6 +4,10 @@ import path from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import { materializeBackend, materializeWrapper } from "../../../src/commands/init/templates";
 import type { TemplateContext } from "../../../src/commands/init/types";
+import { getBackendFiles } from "../../../src/templates/backend/index";
+import { getBaseFiles } from "../../../src/templates/base/index";
+import { getDbFiles } from "../../../src/templates/db/index";
+import { getFrontendFiles } from "../../../src/templates/frontend/index";
 
 const tempDirs: string[] = [];
 
@@ -105,5 +109,204 @@ describe("materializeWrapper", () => {
     const viteConfig = await readFile(path.join(dest, "vite.config.ts"), "utf8");
     expect(viteConfig).toContain("@vitejs/plugin-react");
     expect(viteConfig).toContain("./index.html");
+
+    const appSource = await readFile(path.join(dest, "src/App.tsx"), "utf8");
+    expect(appSource).toContain("InteractiveVideo");
+    expect(appSource).toContain("test-react-app");
+  });
+
+  it("writes a JavaScript React project when lang is js", async () => {
+    const dest = await makeTempDir();
+    const context: TemplateContext = {
+      projectName: "test-react-js",
+      wrapper: "react",
+      lang: "js",
+      backend: "none",
+      corePackage: "@interactive-video-labs/core",
+      coreVersion: "^0.1.0",
+      pythonCoreVersion: ">=0.3.2,<0.4.0",
+      backendVersion: ">=0.3.2,<0.4.0",
+      wrapperPackage: "@interactive-video-labs/react",
+      wrapperVersion: "^0.1.0",
+      profileName: "local",
+      backendUrl: "http://localhost:8000",
+    };
+
+    const written = await materializeWrapper(dest, context);
+    expect(written).toContain("vite.config.js");
+    expect(written).toContain("pnpm-workspace.yaml");
+    expect(written).toContain("src/main.jsx");
+    expect(written).toContain("src/App.jsx");
+    expect(written).not.toContain("tsconfig.json");
+
+    const pnpmWorkspace = await readFile(path.join(dest, "pnpm-workspace.yaml"), "utf8");
+    expect(pnpmWorkspace).toContain("esbuild: true");
+
+    const pkg = JSON.parse(await readFile(path.join(dest, "package.json"), "utf8"));
+    expect(pkg.devDependencies.typescript).toBeUndefined();
+  });
+});
+
+describe("getFrontendFiles", () => {
+  it("supports react, vue, angular, svelte, and vanilla frontends", () => {
+    const reactFiles = getFrontendFiles({
+      projectName: "demo-react",
+      frontend: "react",
+      lang: "ts",
+      backend: "fastapi",
+    });
+    expect(Object.keys(reactFiles)).toEqual(
+      expect.arrayContaining([
+        "index.html",
+        "vite.config.ts",
+        "tsconfig.json",
+        "src/main.tsx",
+        "src/App.tsx",
+      ])
+    );
+    expect(reactFiles["src/App.tsx"]).toContain("http://localhost:8000");
+
+    const vueFiles = getFrontendFiles({
+      projectName: "demo-vue",
+      frontend: "vue",
+      lang: "ts",
+      backend: "none",
+    });
+    expect(Object.keys(vueFiles)).toEqual(
+      expect.arrayContaining([
+        "index.html",
+        "vite.config.ts",
+        "tsconfig.json",
+        "src/main.ts",
+        "src/App.vue",
+      ])
+    );
+    expect(vueFiles["src/App.vue"]).not.toContain("const apiBaseUrl");
+
+    const angularFiles = getFrontendFiles({
+      projectName: "demo-ng",
+      frontend: "angular",
+      lang: "ts",
+      backend: "none",
+    });
+    expect(Object.keys(angularFiles)).toEqual(
+      expect.arrayContaining([
+        "index.html",
+        "tsconfig.json",
+        "src/main.ts",
+        "src/app.component.ts",
+      ])
+    );
+    expect(angularFiles["vite.config.ts"]).toBeUndefined();
+    expect(angularFiles["pnpm-workspace.yaml"]).toBeUndefined();
+
+    const npmReactFiles = getFrontendFiles({
+      projectName: "demo-npm",
+      frontend: "react",
+      pm: "npm",
+    });
+    expect(npmReactFiles["pnpm-workspace.yaml"]).toBeUndefined();
+
+    const svelteFiles = getFrontendFiles({
+      projectName: "demo-svelte",
+      frontend: "svelte",
+      lang: "js",
+      backend: "none",
+    });
+    expect(Object.keys(svelteFiles)).toEqual(
+      expect.arrayContaining([
+        "index.html",
+        "vite.config.js",
+        "src/main.js",
+        "src/App.svelte",
+      ])
+    );
+    expect(svelteFiles["tsconfig.json"]).toBeUndefined();
+
+    const vanillaFiles = getFrontendFiles({
+      projectName: "demo-vanilla",
+    });
+    expect(Object.keys(vanillaFiles)).toEqual(
+      expect.arrayContaining([
+        "index.html",
+        "vite.config.ts",
+        "tsconfig.json",
+        "src/main.ts",
+      ])
+    );
+    expect(vanillaFiles["src/main.ts"]).toContain("IVLabsPlayer");
+  });
+});
+
+describe("getBaseFiles, getBackendFiles, and getDbFiles", () => {
+  it("generates base workspace files and omits notes when hints are disabled", () => {
+    const ctx = {
+      projectName: "demo-app",
+      wrapper: "react" as const,
+      backend: "fastapi" as const,
+      corePackage: "@interactive-video-labs/core",
+      coreVersion: "^0.1.0",
+      pythonCoreVersion: ">=0.3.2,<0.4.0",
+      backendVersion: ">=0.3.2,<0.4.0",
+      wrapperPackage: "@interactive-video-labs/react",
+      wrapperVersion: "^0.1.0",
+      profileName: "local",
+      backendUrl: "http://localhost:8000",
+    };
+
+    const full = getBaseFiles(ctx);
+    expect(full[".env.example"]).toContain("IVLABS_BACKEND_ADAPTER=fastapi");
+    expect(full[".gitignore"]).toContain("node_modules/");
+    expect(full[".ivlabs/README.md"]).toContain("demo-app Workspace Notes");
+
+    const minimal = getBaseFiles(ctx, {
+      includeBundleHint: false,
+      includeSchemaHint: false,
+    });
+    expect(minimal[".ivlabs/README.md"]).toBeUndefined();
+  });
+
+  it("generates fastapi, flask, and empty backend file maps", () => {
+    expect(getBackendFiles({ projectName: "demo", backend: "none" })).toEqual({});
+
+    const fastapi = getBackendFiles({
+      projectName: "demo-api",
+      backend: "fastapi",
+      backendUrl: "http://localhost:9000",
+    });
+    expect(Object.keys(fastapi)).toEqual([".gitignore", "app/__init__.py", "app/main.py"]);
+    expect(fastapi["app/main.py"]).toContain("http://localhost:9000");
+
+    const flask = getBackendFiles({
+      projectName: "demo-flask",
+      backend: "flask",
+      backendUrl: "http://localhost:5000",
+    });
+    expect(Object.keys(flask)).toEqual([".gitignore", "app/__init__.py"]);
+    expect(flask["app/__init__.py"]).toContain("http://localhost:5000");
+  });
+
+  it("generates sqlite, postgres, and empty db file maps", () => {
+    expect(getDbFiles({ projectName: "demo", backend: "none", db: "sqlite" })).toEqual({});
+    expect(getDbFiles({ projectName: "demo", backend: "fastapi", db: "none" })).toEqual({});
+
+    const sqlite = getDbFiles({
+      projectName: "demo-sqlite",
+      backend: "fastapi",
+      db: "sqlite",
+    });
+    expect(Object.keys(sqlite)).toEqual(["app/db.py", "db/README.md"]);
+
+    const postgres = getDbFiles({
+      projectName: "demo-pg",
+      backend: "flask",
+      db: "postgres",
+    });
+    expect(Object.keys(postgres)).toEqual([
+      "app/db.py",
+      "db/README.md",
+      "db/docker-compose.yml",
+    ]);
+    expect(postgres["db/docker-compose.yml"]).toContain("demo-pg_pgdata");
   });
 });

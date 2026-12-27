@@ -68,3 +68,42 @@ describe("materializeBackend", () => {
     }
   );
 });
+
+describe("materializeWrapper", () => {
+  it("writes a valid React project with package.json, Vite config, tsconfig, and entry point", async () => {
+    const dest = await makeTempDir();
+    const context: TemplateContext = {
+      projectName: "test-react-app",
+      wrapper: "react",
+      backend: "none",
+      corePackage: "@interactive-video-labs/core",
+      coreVersion: "^0.1.0",
+      pythonCoreVersion: ">=0.3.2,<0.4.0",
+      backendVersion: ">=0.3.2,<0.4.0",
+      wrapperPackage: "@interactive-video-labs/react",
+      wrapperVersion: "^0.1.0",
+      profileName: "local",
+      backendUrl: "http://localhost:8000",
+    };
+
+    const written = await materializeWrapper(dest, context);
+    expect(written).toContain("package.json");
+    expect(written).toContain("index.html");
+    expect(written).toContain("vite.config.ts");
+    expect(written).toContain("tsconfig.json");
+    expect(written).toContain("src/main.tsx");
+    expect(written).toContain("src/App.tsx");
+
+    const pkg = JSON.parse(await readFile(path.join(dest, "package.json"), "utf8"));
+    expect(pkg.name).toBe("test-react-app");
+    expect(pkg.dependencies["@interactive-video-labs/core"]).toBe("^0.1.0");
+    expect(pkg.dependencies["@interactive-video-labs/react"]).toBe("^0.1.0");
+
+    const indexHtml = await readFile(path.join(dest, "index.html"), "utf8");
+    expect(indexHtml).toContain("/src/main.tsx");
+
+    const viteConfig = await readFile(path.join(dest, "vite.config.ts"), "utf8");
+    expect(viteConfig).toContain("@vitejs/plugin-react");
+    expect(viteConfig).toContain("./index.html");
+  });
+});

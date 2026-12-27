@@ -1,3 +1,22 @@
+## v0.2.2 2026-12-27
+
+### Added
+
+- enhance app configuration and add new endpoints for session management
+- add tests for CLI program, scaffold, and workspace commands
+- add comprehensive tests for sync commands and lesson bundle schema
+
+### Changed
+
+- Merge pull request #26 from taj54/main
+- simplify package version retrieval in CLI
+- update import paths to remove file extensions and improve consistency
+- Merge pull request #25 from taj54/main
+- main' into main
+- Merge pull request #24 from interactive-video-labs/version-bump/v0.2.1
+- bump version to v0.2.1
+- Merge pull request #23 from taj54/main
+
 ## v0.2.1 2026-12-27
 
 ### Added

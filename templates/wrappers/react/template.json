@@ -15,12 +15,16 @@
   ],
   "dependencies": {
     "@interactive-video-labs/core": "{{coreVersion}}",
-    "@interactive-video-labs/react": "{{wrapperVersion}}"
+    "@interactive-video-labs/react": "{{wrapperVersion}}",
   },
   "files": [
     {
       "source": "package.json.tmpl",
       "target": "package.json"
+    },
+    {
+      "source": ".gitignore.tmpl",
+      "target": ".gitignore"
     },
     {
       "source": "src/App.tsx.tmpl",

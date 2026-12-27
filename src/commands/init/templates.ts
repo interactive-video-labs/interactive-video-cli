@@ -4,7 +4,7 @@ import { fileURLToPath } from "node:url";
 import type { TemplateContext } from "./types";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const TEMPLATES_ROOT = path.resolve(__dirname, "../../../templates");
+const TEMPLATES_ROOT = path.resolve(__dirname, "../templates");
 
 export async function pathExists(targetPath: string): Promise<boolean> {
   try {

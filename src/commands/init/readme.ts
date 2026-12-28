@@ -36,7 +36,6 @@ export interface ReadmeFileOptions {
   pm: PackageManager;
   profileName: string;
   backendUrl: string;
-  wrapperDir: string;
   backendDir: string;
   hasStarterBundle: boolean;
   hasSchema: boolean;
@@ -53,7 +52,6 @@ export function legacyInitOptionsToReadmeOptions(
   legacy: LegacyInitOptions,
   overrides: Partial<CliInitOptions> & {
     projectName?: string;
-    wrapperDir?: string;
     backendDir?: string;
   } = {}
 ): ReadmeFileOptions {
@@ -71,7 +69,6 @@ export function legacyInitOptionsToReadmeOptions(
     profileName: overrides.profile ?? legacy.profile ?? DEFAULT_PROFILE_NAME,
     backendUrl:
       overrides.backendUrl ?? legacy.backendUrl ?? DEFAULT_BACKEND_URL,
-    wrapperDir: overrides.wrapperDir ?? "frontend",
     backendDir: overrides.backendDir ?? "server",
     hasStarterBundle:
       overrides.starterBundle ?? legacy.starterBundle ?? true,
@@ -88,7 +85,6 @@ export function getReadmeFile(options: ReadmeFileOptions): string {
     pm,
     profileName,
     backendUrl,
-    wrapperDir,
     backendDir,
     hasStarterBundle,
     hasSchema,
@@ -109,7 +105,6 @@ export function getReadmeFile(options: ReadmeFileOptions): string {
     "### Frontend",
     "",
     "```bash",
-    `cd ${wrapperDir}`,
     `${pm} run dev`,
     "```",
   ];
@@ -161,7 +156,6 @@ export function getReadmeFromLegacyInit(
   legacy: LegacyInitOptions,
   overrides?: Partial<CliInitOptions> & {
     projectName?: string;
-    wrapperDir?: string;
     backendDir?: string;
   }
 ): string {

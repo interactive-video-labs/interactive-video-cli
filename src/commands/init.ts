@@ -35,7 +35,7 @@ export async function runInit(targetDir: string | undefined, opts: InitOptions =
     pyTool,
     isInteractive,
   } = answers;
-  
+
   const writeReadme = true;
   const dest = path.resolve(process.cwd(), resolvedDir);
   await mkdir(dest, { recursive: true });
@@ -56,12 +56,12 @@ export async function runInit(targetDir: string | undefined, opts: InitOptions =
     ...structuredClone(DEFAULT_IVLABS_CONFIG.profiles!),
     ...(backendUrl
       ? {
-          [profileName]: {
-            baseUrl: backendUrl,
-            adapter: backend === "flask" ? "flask" : "fastapi",
-            timeoutMs: DEFAULT_HTTP_TIMEOUT_MS,
-          },
-        }
+        [profileName]: {
+          baseUrl: backendUrl,
+          adapter: backend === "flask" ? "flask" : "fastapi",
+          timeoutMs: DEFAULT_HTTP_TIMEOUT_MS,
+        },
+      }
       : {}),
   };
 
@@ -108,8 +108,6 @@ export async function runInit(targetDir: string | undefined, opts: InitOptions =
   }
 
   if (writeReadme) {
-    const wrapperDir =
-      wrapperFiles.find((f) => f.endsWith("/package.json"))?.split("/")[0] ?? "frontend";
     const backendDir =
       backendFiles.find((f) => f.includes("/"))?.split("/")[0] ?? "server";
 
@@ -121,7 +119,6 @@ export async function runInit(targetDir: string | undefined, opts: InitOptions =
       pm: pm ?? "pnpm",
       profileName,
       backendUrl: resolvedBackendUrl,
-      wrapperDir,
       backendDir,
       hasStarterBundle: writeStarterBundle,
       hasSchema: writeSchema,

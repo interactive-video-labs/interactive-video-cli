@@ -18,8 +18,8 @@ export const CONFIG_CANDIDATES = [
 ] as const;
 
 export const PACKAGE_VERSIONS = {
-  coreJs: "^0.1.0",
-  wrapperJs: "^0.1.0",
+  coreJs: "^0.3.11",
+  wrapperJs: "^0.3.2",
   corePython: ">=0.3.2,<0.4.0",
   fastapiPython: ">=0.3.2,<0.4.0",
   flaskPython: ">=0.1.3,<0.2.0",
